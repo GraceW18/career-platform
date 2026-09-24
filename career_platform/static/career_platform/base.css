@@ -416,6 +416,15 @@ h1 {
         gap: 16px;
     }
 
+    .nav-link-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        padding: 0;
+    }
+
     .feature-grid,
     .candidate-grid {
         grid-template-columns: 1fr;

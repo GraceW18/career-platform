@@ -1,0 +1,33 @@
+{# Shared by both "Post a new job" (Create) and "Edit job" (Updated) #}
+{% extends "base.html" %}
+
+{%block title %}
+    {% if object %}
+        Edit Posting
+    {% else %}
+        Post a Job
+    {% endif %} | Career Platform
+{% endblock %}
+
+{% block content %}
+{% if messages %}
+    <ul>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<h1>{% if object %}Edit Job Posting{% else %}Post a New Job{% endif %}</h1>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    {# Renders every field from JobPostingForm as labeled <p> block #}
+    {{ form.as_p }}
+
+    <button type="submit">
+        {% if object %}Save Changes{% else %}Publish{% endif %}
+    </button>
+</form>
+{% endblock %}
