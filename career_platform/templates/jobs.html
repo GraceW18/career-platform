@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Jobs</h1>
+        <p>Browse job postings and find an opportunity that fits.</p>
+    </section>
+
+    <section class="listing" aria-label="Job listings">
+        {% for job in jobs %}
+            <article class="listing-card">
+                <div>
+                    <h2>{{ job.title }}</h2>
+                    <p>{{ job.description|default:"No description added yet."|truncatewords:35 }}</p>
+                </div>
+                <div class="job-actions">
+                    <span class="listing-tag">Open role</span>
+                    {% if job.pk in cart_ids %}
+                        <span class="saved-label">In cart</span>
+                    {% else %}
+                        <form method="post" action="{% url 'add_to_cart' job.pk %}">
+                            {% csrf_token %}
+                            <button class="button" type="submit">Add to cart</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <h2>No jobs posted yet</h2>
+                <p>Job postings will appear here when they’re added.</p>
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

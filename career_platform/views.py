@@ -1,0 +1,62 @@
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from accounts.models import JobSeekerProfile
+from applications.models import Application
+from jobs.models import JobPosting
+
+
+def home(request):
+    return render(request, 'home.html')
+
+
+def jobs_page(request):
+    jobs = JobPosting.objects.all().order_by('title')
+    cart_ids = request.session.get('job_cart', [])
+    return render(request, 'jobs.html', {'jobs': jobs, 'cart_ids': cart_ids})
+
+
+@require_POST
+def add_to_cart(request, job_id):
+    get_object_or_404(JobPosting, pk=job_id)
+    cart_ids = request.session.get('job_cart', [])
+    if job_id not in cart_ids:
+        cart_ids.append(job_id)
+        request.session['job_cart'] = cart_ids
+    return redirect('jobs_page')
+
+
+def cart_page(request):
+    cart_ids = request.session.get('job_cart', [])
+    jobs_by_id = {
+        job.pk: job
+        for job in JobPosting.objects.filter(pk__in=cart_ids)
+    }
+    jobs = [jobs_by_id[job_id] for job_id in cart_ids if job_id in jobs_by_id]
+    return render(request, 'cart.html', {'jobs': jobs})
+
+
+@require_POST
+def remove_from_cart(request, job_id):
+    cart_ids = request.session.get('job_cart', [])
+    request.session['job_cart'] = [saved_id for saved_id in cart_ids if saved_id != job_id]
+    return redirect('cart_page')
+
+
+def candidates_page(request):
+    candidates = JobSeekerProfile.objects.filter(
+        privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC
+    ).select_related('user').order_by('user__first_name', 'user__last_name')
+    return render(request, 'candidates.html', {'candidates': candidates})
+
+
+def applications_page(request):
+    applications = Application.objects.none()
+    if request.user.is_authenticated:
+        applications = Application.objects.filter(
+            job_seeker__user=request.user
+        ).select_related('job_posting').order_by('-created_at')
+    return render(request, 'applications.html', {'applications': applications})
+
+
+def login_page(request):
+    return render(request, 'login.html')

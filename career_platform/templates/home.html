@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="welcome">
+        <h1>Welcome to Career Platform</h1>
+        <p>Find job opportunities, browse candidate profiles, and keep track of applications in one place.</p>
+        <a class="button" href="{% url 'jobs_page' %}">Browse jobs</a>
+    </section>
+
+    <section class="section-heading">
+        <h2>Explore the platform</h2>
+        <p>Choose a section to get started.</p>
+    </section>
+
+    <section class="feature-grid" aria-label="Platform sections">
+        <a class="feature-card" href="{% url 'jobs_page' %}">
+            <h3>Jobs</h3>
+            <p>See the current job postings.</p>
+            <span class="card-link">View jobs &rarr;</span>
+        </a>
+        <a class="feature-card" href="{% url 'candidates_page' %}">
+            <h3>Candidates</h3>
+            <p>Browse public job seeker profiles.</p>
+            <span class="card-link">View candidates &rarr;</span>
+        </a>
+        <a class="feature-card" href="{% url 'applications_page' %}">
+            <h3>Applications</h3>
+            <p>Check the status of your applications.</p>
+            <span class="card-link">View applications &rarr;</span>
+        </a>
+    </section>
+{% endblock %}

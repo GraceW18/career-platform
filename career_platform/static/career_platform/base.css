@@ -1,0 +1,439 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f5f6f7;
+    color: #252b33;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: #245f83;
+}
+
+.topbar {
+    background: #fff;
+    border-bottom: 1px solid #d9dee3;
+}
+
+.topbar-inner,
+.page-content,
+.footer-inner {
+    width: min(100% - 40px, 1000px);
+    margin: 0 auto;
+}
+
+.topbar-inner {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    color: #252b33;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.main-nav {
+    display: flex;
+    gap: 22px;
+}
+
+.main-nav a {
+    color: #414b55;
+    text-decoration: none;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible,
+.footer-inner a:hover {
+    text-decoration: underline;
+}
+
+.page-content {
+    flex: 1;
+    padding-top: 36px;
+    padding-bottom: 56px;
+}
+
+.welcome,
+.feature-card,
+.listing-card,
+.candidate-card,
+.empty-state {
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.welcome {
+    padding: 32px;
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: 2rem;
+}
+
+.welcome p,
+.page-intro p,
+.feature-card p,
+.listing-card p,
+.candidate-card p,
+.empty-state p {
+    color: #5c6670;
+    line-height: 1.55;
+}
+
+.welcome p {
+    max-width: 620px;
+    margin: 0 0 20px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 4px;
+    background: #245f83;
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover,
+.button:focus-visible {
+    background: #194967;
+}
+
+.section-heading {
+    margin: 34px 0 16px;
+}
+
+.section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+}
+
+.section-heading p {
+    margin: 0;
+    color: #5c6670;
+}
+
+.feature-grid,
+.candidate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.feature-card {
+    display: block;
+    padding: 20px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.feature-card:hover {
+    border-color: #8baabd;
+}
+
+.feature-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+}
+
+.feature-card p {
+    margin: 0 0 14px;
+}
+
+.card-link,
+.text-link {
+    color: #245f83;
+    font-weight: 700;
+}
+
+.page-intro {
+    margin-bottom: 26px;
+}
+
+.page-intro p {
+    max-width: 650px;
+    margin: 0;
+}
+
+.login-card {
+    width: min(100%, 420px);
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.login-card h1 {
+    margin-bottom: 8px;
+}
+
+.login-card > p {
+    margin: 0 0 24px;
+    color: #5c6670;
+    line-height: 1.5;
+}
+
+.login-card form {
+    display: grid;
+    gap: 9px;
+}
+
+.login-card label {
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd2d8;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.login-card input:focus {
+    outline: 2px solid #9bb9cb;
+    outline-offset: 1px;
+}
+
+.login-card .button {
+    justify-self: start;
+    margin-top: 12px;
+}
+
+.login-card .form-note {
+    margin: 18px 0 0;
+    font-size: 0.85rem;
+}
+
+.listing {
+    display: grid;
+    gap: 12px;
+}
+
+.listing-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+}
+
+.job-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.saved-label {
+    color: #526b5c;
+    font-size: 0.9rem;
+}
+
+.listing-card h2,
+.candidate-card h2,
+.empty-state h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.listing-card p,
+.candidate-card p,
+.empty-state p {
+    margin: 8px 0 0;
+}
+
+.listing-tag,
+.status-pill {
+    padding: 6px 9px;
+    border-radius: 4px;
+    background: #edf2f5;
+    color: #3c5667;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.candidate-card {
+    padding: 20px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8edf0;
+    color: #304a5a;
+    font-weight: 700;
+}
+
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skill-list li {
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #f0f2f3;
+    color: #414b55;
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    padding: 32px;
+    text-align: center;
+}
+
+.empty-state p {
+    margin-bottom: 0;
+}
+
+.empty-state-wide {
+    grid-column: 1 / -1;
+}
+
+.status-review {
+    background: #f6f0df;
+}
+
+.status-interview {
+    background: #eaf0f7;
+}
+
+.status-offer {
+    background: #eaf3e9;
+}
+
+.status-closed {
+    background: #eee;
+}
+
+.text-link {
+    display: inline-block;
+    margin-top: 16px;
+    text-decoration: none;
+}
+
+.cart-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.cart-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.cart-table th,
+.cart-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e4e7ea;
+    vertical-align: top;
+}
+
+.cart-table th {
+    background: #f7f8f9;
+    font-size: 0.9rem;
+}
+
+.cart-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.remove-button {
+    padding: 6px 9px;
+    border: 1px solid #cbd2d8;
+    border-radius: 4px;
+    background: #fff;
+    color: #414b55;
+    font: inherit;
+    cursor: pointer;
+}
+
+.remove-button:hover {
+    background: #f5f6f7;
+}
+
+.site-footer {
+    border-top: 1px solid #d9dee3;
+    background: #fff;
+    color: #5c6670;
+    font-size: 0.9rem;
+}
+
+.footer-inner {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.footer-inner a {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (max-width: 650px) {
+    .topbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+        gap: 12px;
+    }
+
+    .main-nav {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .feature-grid,
+    .candidate-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .listing-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .job-actions {
+        flex-wrap: wrap;
+    }
+
+    .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding: 14px 0;
+    }
+}
