@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Candidates | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Candidates</h1>
+        <p>Browse public profiles from job seekers.</p>
+    </section>
+
+    <section class="listing candidate-grid" aria-label="Candidate profiles">
+        {% for candidate in candidates %}
+            <article class="candidate-card">
+                <div class="avatar" aria-hidden="true">{{ candidate.user.first_name|default:candidate.user.username|slice:":1"|upper }}</div>
+                <h2>{{ candidate.user.get_full_name|default:candidate.user.username }}</h2>
+                <p>{{ candidate.headline|default:"Job seeker" }}</p>
+                {% if candidate.skills %}
+                    <ul class="skill-list" aria-label="Skills">
+                        {% for skill in candidate.skills|slice:":5" %}<li>{{ skill }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="empty-state empty-state-wide">
+                <h2>No public profiles yet</h2>
+                <p>Public job seeker profiles will appear here.</p>
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

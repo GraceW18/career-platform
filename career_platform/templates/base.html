@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <title>{% block title %}Career Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'career_platform/base.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{% url 'home' %}">Career Platform</a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{% url 'jobs_page' %}">Jobs</a>
+                <a href="{% url 'cart_page' %}">Cart ({{ request.session.job_cart|length|default:0 }})</a>
+                <a href="{% url 'candidates_page' %}">Candidates</a>
+                <a href="{% url 'applications_page' %}">Applications</a>
+                <a href="{% url 'login_page' %}">Sign in</a>
+            </nav>
+            {% block header_action %}{% endblock %}
+        </div>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>Career Platform</span>
+            <a href="{% url 'home' %}">Home</a>
+        </div>
+    </footer>
+</body>
+</html>
