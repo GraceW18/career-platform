@@ -45,7 +45,7 @@ class JobPostingCreateView(RecruiterRequiredMixin, CreateView):
 
     def get_success_url(self):
         # Where recruiter is directed after posting job
-        return reverse_lazy("job:detail", kwargs={"pk": getattr(self, "object").pk})
+        return reverse_lazy("jobs:detail", kwargs={"pk": getattr(self, "object").pk})
 
 class JobPostingUpdateView(RecruiterRequiredMixin, UpdateView):
     # Story 11: "Edit an existing job role", looks up existing object + pre-fills form w/ current values
@@ -64,9 +64,38 @@ class JobPostingUpdateView(RecruiterRequiredMixin, UpdateView):
         return response
 
     def get_success_url(self):
-        return reverse_lazy("job:detail", kwargs={"pk": getattr(self, "object").pk})
+        return reverse_lazy("jobs:detail", kwargs={"pk": getattr(self, "object").pk}) # deays looking up a URL until code is run
 
-# TBD class JobPostingDetailView(DetailView)
-    
+class JobPostingDetailView(DetailView):
+    """
+    public-facing "view one job posting" page
+    """
+
+    model = JobPosting
+    def get_queryset(self):
+        qs = JobPosting.objects.all()
+        user = self.request.user
+
+        if user.is_authenticated and hasattr(user, "recruiter_profile"):
+            # a recruiter viewing this page should see their OWN posting even if still Draft or already Closed, PLUS any other recrutier's Open postings like any other visitor
+            recruiter = getattr(user, "recruiter_profile")
+            return qs.filter(status=JobPosting.Status.OPEN) | qs.filter(recruiter=recruiter)
+
+        # need to ask team: should search results still show Closed postings as "no longer accepting applications" instead of 404
+        return qs.filter(status=JobPosting.Status.OPEN)
+
+class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
+    """
+    "My Postings": a recruiter's personal dashboard of the created postings
+    """
+
+    model = JobPosting
+    template_name = "jobs/my_postings.html"
+    context_object_name = "postings"
+
+    def get_queryset(self):
+        recruiter = getattr(self.request.user, "recruiter_profile")
+        return JobPosting.objects.filter(recruiter=recruiter)
+        
     
 

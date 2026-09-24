@@ -1,0 +1,15 @@
+{# "My Postings" dashboard for a logged-in recrutier #}
+
+<h1>My Job Postings</h1>
+<a href="{% url 'jobs:post' %}">+ Post a New Job</a>
+<ul>
+    {% for posting in postings %}
+    <li>
+        <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
+        (<a href="{% url 'jobs:edit' posting.pk %}">edit</a>)
+    </li>
+    {% empty %}
+        {# this renders only if `postings` has 0 items #}
+        <li>You haven't posted any jobs yet.</li>
+    {% endfor %}
+</ul>
