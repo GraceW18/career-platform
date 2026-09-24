@@ -7,6 +7,13 @@ class JobPostingForm(forms.ModelForm):
 
     This is used by both JobPostingCreateView and JobPostingUpdateView in views.py
     """
+
+    required_skills = forms.CharField(
+        required=False,
+        help_text='Enter skills separated by commas, e.g. Python, Django, SQL',
+        widget=forms.TextInput(attrs={"placeholder": "Python, Django, SQL"}),
+    )
+
     class Meta:
         model = JobPosting
         fields = [
@@ -30,6 +37,13 @@ class JobPostingForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 5}),
             "qualifications": forms.Textarea(attrs={"rows": 4}),
         }
+
+    def clean_required_skills(self):
+        # converts inputs into combined list
+        value = self.cleaned_data.get("required_skills", "")
+        if not value:
+            return []
+        return [skill.strip() for skill in value.split(",") if skill.strip()]
 
     def clean(self):
         # checks that data in input fields is valid

@@ -1,7 +1,10 @@
 {# Public detail page for a single JobPosting #}
 
-<h1>{{ object.title }}</h1>
+{% extends "base.html" %}
+{% block title %}{{ object.title }} | Career Platform{% endblock %}
 
+{% block content %}
+<h1>{{ object.title }}</h1>
 <p><strong>Status:</strong> {{ object.get_status_display }}</p>
 <p><strong>Company:</strong> {{ object.company_name }}</p>
 <p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
@@ -32,3 +35,4 @@
     {# Only show Edit link to recruiter who owns this posting. #}
     <a href="{% url 'jobs:edit' object.pk %}">Edit this posting</a>
 {% endif %}
+{% endblock %}

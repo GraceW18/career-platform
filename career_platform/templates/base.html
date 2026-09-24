@@ -14,9 +14,27 @@
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="{% url 'jobs_page' %}">Jobs</a>
                 <a href="{% url 'cart_page' %}">Cart ({{ request.session.job_cart|length|default:0 }})</a>
-                <a href="{% url 'candidates_page' %}">Candidates</a>
-                <a href="{% url 'applications_page' %}">Applications</a>
-                <a href="{% url 'login_page' %}">Sign in</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.recruiter_profile %}
+                        <a href="{% url 'jobs:post' %}">Post a Job</a>
+                        <a href="{% url 'jobs:my_postings' %}">My Postings</a>
+                        <a href="{% url 'candidates_page' %}">Candidates</a>
+                    {% else %}
+                        <a href="{% url 'candidates_page' %}">Candidates</a>
+                        <a href="{% url 'applications_page' %}">Applications</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link-btn">
+                            Sign Out ({{ user.username }})
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'candidates_page' %}">Candidates</a>
+                        <a href="{% url 'applications_page' %}">Applications</a>
+                    <a href="{% url 'login' %}">Sign in</a>
+                {% endif %}
             </nav>
             {% block header_action %}{% endblock %}
         </div>
