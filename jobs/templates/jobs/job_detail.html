@@ -1,0 +1,36 @@
+<div class="container my-4">
+    <h2>{{ job.title }}</h2>
+    <p>{{ job.description }}</p>
+
+    <!-- Only show map if coordinates exist -->
+    {% if job.latitude and job.longitude %}
+        <div class="mt-4">
+            <h5>Office Location</h5>
+            <div id="candidate-map" style="height: 300px; width: 100%; border: 1px solid #ccc;"></div>
+        </div>
+        
+        <!-- Leaflet CSS & JS -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var lat = {{ job.latitude }};
+                var lng = {{ job.longitude }};
+                
+                var map = L.map('candidate-map').setView([lat, lng], 14);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(map);
+                
+                L.marker([lat, lng]).addTo(map)
+                  .bindPopup("<b>Office Location</b>")
+                  .openPopup();
+            });
+        </script>
+    {% else %}
+        <p class="text-muted mt-4">No specific office location pinned.</p>
+    {% endif %}
+</div>

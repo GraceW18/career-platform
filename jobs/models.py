@@ -11,8 +11,8 @@ class JobPosting(models.Model):
     )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    latitude = models.FloatField(null=True, blank=True)
-    longitude = models.FloatField(null=True, blank=True)
+    latitude = models.FloatField(null=True, blank=True, help_text="Latitude of the job location")
+    longitude = models.FloatField(null=True, blank=True, help_text="Longitude of the job location")
 
     def __str__(self):
         return self.title

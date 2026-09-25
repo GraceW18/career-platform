@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-4">
+    <h2>Post a Job</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <!-- Your existing form fields here -->
+        {{ form.as_p }}
+
+        <!-- Map Section -->
+        <div class="mb-3">
+            <label>Pin Office Location</label>
+            <div id="recruiter-map" style="height: 300px; width: 100%; border: 1px solid #ccc;"></div>
+            <small class="text-muted">Click on the map to place a pin.</small>
+        </div>
+
+        <!-- clicked coordinates -->
+        <input type="hidden" id="id_latitude" name="latitude" value="{{ form.latitude.value|default:'' }}">
+        <input type="hidden" id="id_longitude" name="longitude" value="{{ form.longitude.value|default:'' }}">
+
+        <button type="submit" class="btn btn-primary">Save Job</button>
+    </form>
+</div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Default to Atlanta if no coordinates exist
+        var initialLat = document.getElementById('id_latitude').value || 33.7490;
+        var initialLng = document.getElementById('id_longitude').value || -84.3880;
+
+        var map = L.map('recruiter-map').setView([initialLat, initialLng], 10);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var marker;
+        // If editing a job with existing coordinates, show the pin
+        if (document.getElementById('id_latitude').value) {
+            marker = L.marker([initialLat, initialLng]).addTo(map);
+        }
+
+        // Update pin on click
+        map.on('click', function(e) {
+            var lat = e.latlng.lat;
+            var lng = e.latlng.lng;
+
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            marker = L.marker([lat, lng]).addTo(map);
+
+            // Populate the hidden form fields
+            document.getElementById('id_latitude').value = lat;
+            document.getElementById('id_longitude').value = lng;
+        });
+    });
+</script>
+{% endblock %}
