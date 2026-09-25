@@ -6,6 +6,7 @@
     {% load static %}
     <title>{% block title %}Career Platform{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'career_platform/base.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
     <header class="topbar">
@@ -50,5 +51,6 @@
             <a href="{% url 'home' %}">Home</a>
         </div>
     </footer>
+    {% block scripts %}{% endblock %}
 </body>
 </html>
