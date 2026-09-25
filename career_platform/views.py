@@ -15,6 +15,25 @@ def jobs_page(request):
     return render(request, 'jobs.html', {'jobs': jobs, 'cart_ids': cart_ids})
 
 
+def jobs_map_page(request):
+    jobs = JobPosting.objects.filter(
+        status=JobPosting.Status.OPEN,
+        latitude__isnull=False,
+        longitude__isnull=False,
+    ).order_by('title')
+    map_jobs = [
+        {
+            'title': job.title,
+            'company': job.company_name,
+            'latitude': job.latitude,
+            'longitude': job.longitude,
+            'url': job.get_absolute_url(),
+        }
+        for job in jobs
+    ]
+    return render(request, 'jobs_map.html', {'map_jobs': map_jobs})
+
+
 @require_POST
 def add_to_cart(request, job_id):
     get_object_or_404(JobPosting, pk=job_id)

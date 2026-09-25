@@ -172,6 +172,34 @@ h1 {
     margin: 0;
 }
 
+.jobs-map-link {
+    margin-top: 14px;
+}
+
+.map-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.map-controls p,
+.map-note {
+    margin: 0;
+    color: #5c6670;
+    font-size: 0.9rem;
+}
+
+#jobs-map {
+    height: 480px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+}
+
+.map-note {
+    margin-top: 12px;
+}
+
 .login-card {
     width: min(100%, 420px);
     margin: 0 auto;
@@ -433,6 +461,15 @@ h1 {
     .listing-card {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .map-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #jobs-map {
+        height: 380px;
     }
 
     .job-actions {
