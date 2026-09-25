@@ -1,0 +1,43 @@
+<div class="container my-4">
+    <h2>Search Candidates</h2>
+    
+    <!-- Search Form -->
+    <form method="GET" action="{% url 'candidate_search' %}" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="skills" class="form-control" placeholder="Search by skills..." value="{{ skill_query }}">
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="location" class="form-control" placeholder="Search by location..." value="{{ location_query }}">
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="projects" class="form-control" placeholder="Search by projects..." value="{{ project_query }}">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{% url 'candidate_search' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Results Section -->
+    {% if candidates %}
+        <div class="list-group">
+            {% for candidate in candidates %}
+                     <div class="list-group-item">
+                    <h5 class="mb-1">{{ candidate.user.get_full_name|default:candidate.user.username }}</h5>
+                    <p class="mb-1"><strong>Location:</strong> {{ candidate.location|default:"N/A" }}</p>
+                    <p class="mb-1"><strong>Skills:</strong> {{ candidate.skills }}</p>
+                    <small><strong>Projects:</strong> {{ candidate.projects|truncatewords:15 }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif search_performed %}
+        <!-- Empty State Required by Acceptance Criteria -->
+        <div class="alert alert-warning" role="alert">
+            <h4>No Candidate Found</h4>
+            <p>No candidates matched your search criteria. Try broadening your keywords or reset options.</p>
+            <a href="{% url 'candidate_search' %}" class="btn btn-secondary btn-sm">Reset Search</a>
+        </div>
+    {% else %}
+        <p class="text-muted">Enter search criteria above to find candidates.</p>
+    {% endif %}
+</div>
