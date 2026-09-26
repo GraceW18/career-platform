@@ -25,6 +25,7 @@
                         <a href="{% url 'candidates_page' %}">Candidates</a>
                         <a href="{% url 'applications_page' %}">Applications</a>
                     {% endif %}
+                    <a href="{% url 'accounts:profile' %}">My Profile</a>
                     <form method="post" action="{% url 'logout' %}" style="display:inline">
                         {% csrf_token %}
                         <button type="submit" class="nav-link-btn">
