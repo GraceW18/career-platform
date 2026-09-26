@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile | Career Platform{% endblock %}</Platform>
+
+{% block content %}
+<div style="max-width:600px; margin:2rem auto; text-align:center;">
+    <h1>No Profile Found</h1>
+    <p style="color:#94a3b8;">
+        Your account doesn't have a propfile record yet. Please try signing out and signing back in, or contact your administrator.
+    </p>
+    <a class="button" href="{% url 'home' %}" style="margin-top:1rem; display:inline-block;">
+        Go Home
+    </a>
+</div>
+{% endblock %}

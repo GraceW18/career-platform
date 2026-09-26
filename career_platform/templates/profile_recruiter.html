@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Career Platform{% endblock %}</Platform>
+
+{% block content %}
+<div style="max-width:600px; margin:0 auto;">
+    <h1>My Profile</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">Recruiter Account</p>
+
+    <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
+        <p><strong>Username:</strong>{{ profile.user.username }}</p>
+        <p><strong>Email:</strong>{{ profile.user.email|default:"-" }}</p>
+    </section>
+
+    <section style="background:#fff; border:1px solid #e2e8f0; border-radius: 10px; padding:1.5rem; margin-bottom:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Recruiter Details</h2>
+        <p><strong>Company:</strong> {{ profile.company_name|default:"-" }}</p>
+        <p><strong>Department:</strong> {{ profile.department|default:"-" }}</p>
+    </section>
+
+    <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Your Job Postings</h2>
+        {% with postings=profile.job_postings.all %}
+            {% if postings %}
+                <ul style="list-style:none; padding:0; margin:0;">
+                    {% for posting in postings %}
+                        <li style="padding:0.5rem 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+                            <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
+                            <span style="font-size:0.8rem; color:#94a3b8;">{{ posting.get_status_display }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p style="margin-top:1rem;">
+                    <a href="{% url 'jobs:my_postings' %}">View Full Postings Dashboard</a>
+                </p>
+            {% else %}
+                <p style="color:#94a3b8;">No Postings Yet. <a href="{% url 'jobs:post' %}">Post Your First Job</a></p>
+            {% endif %}
+        {% endwith %}
+    </section>
+</div>
+{% endblock %}

@@ -37,8 +37,9 @@ urlpatterns = [
     path('candidates/', views.candidates_page, name='candidates_page'),
     path('applications/', views.applications_page, name='applications_page'),
 
+    path('accounts/', include('accounts.urls')), # signup + profile
+
     # working Django auth
-    path('signup/', accounts_views.signup, name='signup'),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 ]
