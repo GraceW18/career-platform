@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <title>{% block title %}Career Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'career_platform/base.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{% url 'home' %}">Career Platform</a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="{% url 'jobs_page' %}">Jobs</a>
+                <a href="{% url 'cart_page' %}">Cart ({{ request.session.job_cart|length|default:0 }})</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.recruiter_profile %}
+                        <a href="{% url 'jobs:post' %}">Post a Job</a>
+                        <a href="{% url 'jobs:my_postings' %}">My Postings</a>
+                        <a href="{% url 'candidates_page' %}">Candidates</a>
+                    {% else %}
+                        <a href="{% url 'candidates_page' %}">Candidates</a>
+                        <a href="{% url 'applications_page' %}">Applications</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'logout' %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link-btn">
+                            Sign Out ({{ user.username }})
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'candidates_page' %}">Candidates</a>
+                        <a href="{% url 'applications_page' %}">Applications</a>
+                    <a href="{% url 'login' %}">Sign in</a>
+                {% endif %}
+            </nav>
+            {% block header_action %}{% endblock %}
+        </div>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>Career Platform</span>
+            <a href="{% url 'home' %}">Home</a>
+        </div>
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

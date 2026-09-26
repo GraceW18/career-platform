@@ -15,10 +15,31 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path
+from accounts import views as accounts_views
+from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.home, name='home'),
+
+    # Job seeker listing
+    path('jobs/', views.jobs_page, name='jobs_page'),
+    path('jobs/map/', views.jobs_map_page, name='jobs_map_page'),
+    path('jobs/<int:job_id>/add-to-cart/', views.add_to_cart, name='add_to_cart'),
+
+    # Recruiter job management (User Story 11)
+    path('jobs/', include('jobs.urls')),
+
+    path('cart/', views.cart_page, name='cart_page'),
+    path('cart/<int:job_id>/remove/', views.remove_from_cart, name='remove_from_cart'),
+    path('candidates/', views.candidates_page, name='candidates_page'),
+    path('applications/', views.applications_page, name='applications_page'),
+
+    # working Django auth
+    path('signup/', accounts_views.signup, name='signup'),
+    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', include('accounts.urls')),
-    path('', include('jobs.urls')),
 ]

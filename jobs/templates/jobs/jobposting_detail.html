@@ -1,0 +1,38 @@
+{# Public detail page for a single JobPosting #}
+
+{% extends "base.html" %}
+{% block title %}{{ object.title }} | Career Platform{% endblock %}
+
+{% block content %}
+<h1>{{ object.title }}</h1>
+<p><strong>Status:</strong> {{ object.get_status_display }}</p>
+<p><strong>Company:</strong> {{ object.company_name }}</p>
+<p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
+<p>{% if object.is_remote %}Remote{% else %}On-site{% endif %}</p>
+<p>{% if object.visa_sponsorship %}Visa sponsorship available{% endif %}</p>
+
+<h3>Description</h3>
+<p>{{ object.description }}</p>
+
+<h3>Qualifications</h3>
+<p>{{ object.qualifications }}</p>
+
+{% if object.salary_min or object.salary_max %}
+    <p><strong>Salary:</strong> {{ object.salary_min }} - {{ object.salary_max }}</p>
+{% endif %}
+
+{% if object.application_deadline %}
+    <p><strong>Application deadline:</strong> {{ object.application_deadline }}</p>
+{% endif %}
+
+{% if object.is_open %}
+    <a href="#">Apply</a>
+{% else %}
+    <p><em>This posting is no longer accepting applications.</em></p>
+{% endif %}
+
+{% if request.user == object.recruiter.user %}
+    {# Only show Edit link to recruiter who owns this posting. #}
+    <a href="{% url 'jobs:edit' object.pk %}">Edit this posting</a>
+{% endif %}
+{% endblock %}

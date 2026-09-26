@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Job Cart | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Saved jobs</h1>
+        <p>Keep a few opportunities here while you compare them.</p>
+    </section>
+
+    {% if jobs %}
+        <div class="cart-table-wrap">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Job</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td>{{ job.title }}</td>
+                            <td>{{ job.description|default:"No description added yet."|truncatewords:30 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'remove_from_cart' job.pk %}">
+                                    {% csrf_token %}
+                                    <button class="remove-button" type="submit">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Your cart is empty</h2>
+            <p>Add jobs you want to come back to and compare.</p>
+            <a class="text-link" href="{% url 'jobs_page' %}">Browse jobs</a>
+        </div>
+    {% endif %}
+{% endblock %}

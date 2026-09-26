@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Applications | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Applications</h1>
+        <p>Keep track of the status of your job applications.</p>
+    </section>
+
+    <section class="listing" aria-label="Your applications">
+        {% for application in applications %}
+            <article class="listing-card">
+                <div>
+                    <h2>{{ application.job_posting.title }}</h2>
+                    <p>Applied {{ application.created_at|date:"M j, Y" }}</p>
+                </div>
+                <span class="status-pill status-{{ application.status }}">{{ application.get_status_display }}</span>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                {% if user.is_authenticated %}
+                    <h2>No applications yet</h2>
+                    <p>Applications you submit will appear here.</p>
+                    <a class="text-link" href="{% url 'jobs_page' %}">Browse jobs</a>
+                {% else %}
+                    <h2>Sign in to track applications</h2>
+                    <p>Your application progress will be shown here after you sign in.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+{% endblock %}

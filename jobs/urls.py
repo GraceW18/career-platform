@@ -3,6 +3,17 @@ from django.urls import path
 from . import views
 
 
+app_name = "jobs"
 urlpatterns = [
-    path("jobs/<int:job_id>/", views.job_detail, name="job_detail"),
+    # /jobs/post/: form to create new posting
+    path("post/", views.JobPostingCreateView.as_view(), name="post"),
+
+    # /jobs/mine: logged-in recruiter's own postings list
+    path("mine/", views.RecruiterJobPostingListView.as_view(), name="my_postings"),
+
+    # /jobs/<id>/: public detail page for a posting
+    path("<int:pk>/", views.JobPostingDetailView.as_view(), name="detail"),
+
+    # /jobs/<id>/edit/: edit form for one posting (owner-only, enforced in view)
+    path("<int:pk>/edit/", views.JobPostingUpdateView.as_view(), name="edit"),
 ]
