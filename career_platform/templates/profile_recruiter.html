@@ -8,14 +8,14 @@
 
     <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
         <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
-        <p><strong>Username:</strong>{{ profile.user.username }}</p>
-        <p><strong>Email:</strong>{{ profile.user.email|default:"-" }}</p>
+        <p><strong>Username: </strong>{{ profile.user.username }}</p>
+        <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
     </section>
 
     <section style="background:#fff; border:1px solid #e2e8f0; border-radius: 10px; padding:1.5rem; margin-bottom:1.5rem;">
         <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Recruiter Details</h2>
-        <p><strong>Company:</strong> {{ profile.company_name|default:"-" }}</p>
-        <p><strong>Department:</strong> {{ profile.department|default:"-" }}</p>
+        <p><strong>Company: </strong> {{ profile.company_name|default:"-" }}</p>
+        <p><strong>Department: </strong> {{ profile.department|default:"-" }}</p>
     </section>
 
     <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem;">
