@@ -23,6 +23,29 @@ class JobSeekerProfile(models.Model):
         default=PrivacyLevel.PUBLIC,
     )
 
+    @property
+    def is_profile_complete(self):
+        """
+        Restriction I made: a job seeker must have the minimum profile info before applying.
+        Currently requires a headline and an email address on their account.
+        NOTE: we can expand this check as more required profile fields are added
+        (e.g resume upload from Aniketh's user story, phone number, etc.)
+        """
+        return bool(self.headline and self.user.email)
+
+    @property
+    def missing_profile_fields(self):
+        """
+        Returns a human-readable list of what's still needed to complete the profile.
+        Used in the apply view to tell the job seeker exactly what to fill in.
+        """
+        missing = []
+        if not self.headline:
+            missing.append("a headline")
+        if not self.user.email:
+            missing.append("an email address")
+        return missing
+
     def __str__(self):
         return f"Job seeker profile for {self.user}"
 
