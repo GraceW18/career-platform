@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Administrator Dashboard</h1>
+        <p>Manage users, moderate job posts, and export platform data.</p>
+    </section>
+
+    {% if messages %}
+        <ul class="message-list">
+            {% for message in messages %}
+                <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <section class="stat-grid" aria-label="Platform statistics">
+        <div class="stat-card"><span class="stat-number">{{ user_count }}</span><span class="stat-label">Users</span></div>
+        <div class="stat-card"><span class="stat-number">{{ job_count }}</span><span class="stat-label">Job posts</span></div>
+        <div class="stat-card"><span class="stat-number">{{ open_job_count }}</span><span class="stat-label">Open posts</span></div>
+        <div class="stat-card"><span class="stat-number">{{ application_count }}</span><span class="stat-label">Applications</span></div>
+    </section>
+
+    <section class="section-heading">
+        <h2>Manage</h2>
+    </section>
+    <section class="feature-grid">
+        <a class="feature-card" href="{% url 'admin_users' %}">
+            <h3>Users &amp; roles</h3>
+            <p>Assign roles and activate or deactivate accounts.</p>
+            <span class="card-link">Manage users &rarr;</span>
+        </a>
+        <a class="feature-card" href="{% url 'admin_jobs' %}">
+            <h3>Moderate jobs</h3>
+            <p>Hide or remove spam and abusive job posts.</p>
+            <span class="card-link">Moderate jobs &rarr;</span>
+        </a>
+    </section>
+
+    <section class="section-heading">
+        <h2>Export data (CSV)</h2>
+        <p>Download platform data for reporting and analysis.</p>
+    </section>
+    <section class="export-actions">
+        <a class="button" href="{% url 'admin_export_users' %}">Export users</a>
+        <a class="button" href="{% url 'admin_export_jobs' %}">Export job posts</a>
+        <a class="button" href="{% url 'admin_export_applications' %}">Export applications</a>
+    </section>
+{% endblock %}
