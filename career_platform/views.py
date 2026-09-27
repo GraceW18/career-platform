@@ -5,17 +5,25 @@ from applications.models import Application
 from jobs.models import JobPosting
 
 
+def _is_recruiter(request):
+    return request.user.is_authenticated and hasattr(request.user, 'recruiter_profile')
+
+
 def home(request):
     return render(request, 'home.html')
 
 
 def jobs_page(request):
-    jobs = JobPosting.objects.all().order_by('title')
+    if _is_recruiter(request):
+        return redirect('home')
+    jobs = JobPosting.objects.filter(status=JobPosting.Status.OPEN).order_by('title')
     cart_ids = request.session.get('job_cart', [])
     return render(request, 'jobs.html', {'jobs': jobs, 'cart_ids': cart_ids})
 
 
 def jobs_map_page(request):
+    if _is_recruiter(request):
+        return redirect('home')
     jobs = JobPosting.objects.filter(
         status=JobPosting.Status.OPEN,
         latitude__isnull=False,
@@ -36,6 +44,8 @@ def jobs_map_page(request):
 
 @require_POST
 def add_to_cart(request, job_id):
+    if _is_recruiter(request):
+        return redirect('home')
     get_object_or_404(JobPosting, pk=job_id)
     cart_ids = request.session.get('job_cart', [])
     if job_id not in cart_ids:
@@ -45,6 +55,8 @@ def add_to_cart(request, job_id):
 
 
 def cart_page(request):
+    if _is_recruiter(request):
+        return redirect('home')
     cart_ids = request.session.get('job_cart', [])
     jobs_by_id = {
         job.pk: job
@@ -56,12 +68,16 @@ def cart_page(request):
 
 @require_POST
 def remove_from_cart(request, job_id):
+    if _is_recruiter(request):
+        return redirect('home')
     cart_ids = request.session.get('job_cart', [])
     request.session['job_cart'] = [saved_id for saved_id in cart_ids if saved_id != job_id]
     return redirect('cart_page')
 
 
 def candidates_page(request):
+    if not _is_recruiter(request):
+        return redirect('home')
     candidates = JobSeekerProfile.objects.filter(
         privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC
     ).select_related('user').order_by('user__first_name', 'user__last_name')

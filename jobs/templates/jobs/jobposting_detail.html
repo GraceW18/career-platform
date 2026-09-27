@@ -4,6 +4,13 @@
 {% block title %}{{ object.title }} | Career Platform{% endblock %}
 
 {% block content %}
+{% if messages %}
+    <ul class="site-messages">
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
 <h1>{{ object.title }}</h1>
 <p><strong>Status:</strong> {{ object.get_status_display }}</p>
 <p><strong>Company:</strong> {{ object.company_name }}</p>
@@ -26,7 +33,14 @@
 {% endif %}
 
 {% if object.is_open %}
-    <a href="#">Apply</a>
+    {% if request.user.is_authenticated and not request.user.recruiter_profile %}
+        <form method="post" action="{% url 'jobs:apply' object.pk %}">
+            {% csrf_token %}
+            <button class="button" type="submit">Apply</button>
+        </form>
+    {% elif not request.user.is_authenticated %}
+        <a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to apply</a>
+    {% endif %}
 {% else %}
     <p><em>This posting is no longer accepting applications.</em></p>
 {% endif %}

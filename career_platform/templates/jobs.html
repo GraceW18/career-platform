@@ -17,7 +17,7 @@
                     <p>{{ job.description|default:"No description added yet."|truncatewords:35 }}</p>
                 </div>
                 <div class="job-actions">
-                    <span class="listing-tag">Open role</span>
+                    <a class="listing-tag" href="{% url 'jobs:detail' job.pk %}">Open role</a>
                     {% if job.pk in cart_ids %}
                         <span class="saved-label">In cart</span>
                     {% else %}

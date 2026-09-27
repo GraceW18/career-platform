@@ -3,9 +3,34 @@
 {% block title %}Home | Career Platform{% endblock %}
 
 {% block content %}
+    {% if user.is_authenticated and user.recruiter_profile %}
     <section class="welcome">
         <h1>Welcome to Career Platform</h1>
-        <p>Find job opportunities, browse candidate profiles, and keep track of applications in one place.</p>
+        <p>Post an opening and connect with job seekers.</p>
+        <a class="button" href="{% url 'jobs:post' %}">Post a job</a>
+    </section>
+
+    <section class="section-heading">
+        <h2>Recruiter tools</h2>
+        <p>Manage your postings and find candidates.</p>
+    </section>
+
+    <section class="feature-grid" aria-label="Recruiter tools">
+        <a class="feature-card" href="{% url 'jobs:my_postings' %}">
+            <h3>My postings</h3>
+            <p>View and update your job postings.</p>
+            <span class="card-link">View postings &rarr;</span>
+        </a>
+        <a class="feature-card" href="{% url 'candidates_page' %}">
+            <h3>Candidates</h3>
+            <p>Browse public job seeker profiles.</p>
+            <span class="card-link">View candidates &rarr;</span>
+        </a>
+    </section>
+    {% else %}
+    <section class="welcome">
+        <h1>Welcome to Career Platform</h1>
+        <p>Find job opportunities and keep track of applications in one place.</p>
         <a class="button" href="{% url 'jobs_page' %}">Browse jobs</a>
     </section>
 
@@ -20,15 +45,16 @@
             <p>See the current job postings.</p>
             <span class="card-link">View jobs &rarr;</span>
         </a>
-        <a class="feature-card" href="{% url 'candidates_page' %}">
-            <h3>Candidates</h3>
-            <p>Browse public job seeker profiles.</p>
-            <span class="card-link">View candidates &rarr;</span>
-        </a>
         <a class="feature-card" href="{% url 'applications_page' %}">
             <h3>Applications</h3>
             <p>Check the status of your applications.</p>
             <span class="card-link">View applications &rarr;</span>
         </a>
+        <a class="feature-card" href="{% url 'cart_page' %}">
+            <h3>Saved jobs</h3>
+            <p>Review and compare jobs you saved.</p>
+            <span class="card-link">View cart &rarr;</span>
+        </a>
     </section>
+    {% endif %}
 {% endblock %}

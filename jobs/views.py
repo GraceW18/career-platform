@@ -1,8 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView,ListView, UpdateView
+from applications.models import Application
+from accounts.models import JobSeekerProfile
 
 from .forms import JobPostingForm
 from .models import JobPosting
@@ -84,6 +87,28 @@ class JobPostingDetailView(DetailView):
         # need to ask team: should search results still show Closed postings as "no longer accepting applications" instead of 404
         return qs.filter(status=JobPosting.Status.OPEN)
 
+
+@login_required
+def apply_to_job(request, pk):
+    if request.method != "POST":
+        return redirect("jobs:detail", pk=pk)
+
+    job = get_object_or_404(JobPosting, pk=pk, status=JobPosting.Status.OPEN)
+    if hasattr(request.user, "recruiter_profile"):
+        messages.error(request, "Only job seekers can apply to postings.")
+        return redirect("jobs:detail", pk=job.pk)
+
+    profile, _ = JobSeekerProfile.objects.get_or_create(user=request.user)
+    application, created = Application.objects.get_or_create(
+        job_seeker=profile,
+        job_posting=job,
+    )
+    if created:
+        messages.success(request, "Your application has been submitted.")
+    else:
+        messages.info(request, "You have already applied to this job.")
+    return redirect("jobs:detail", pk=job.pk)
+
 class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
     """
     "My Postings": a recruiter's personal dashboard of the created postings
@@ -98,4 +123,3 @@ class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
         return JobPosting.objects.filter(recruiter=recruiter)
         
     
-
