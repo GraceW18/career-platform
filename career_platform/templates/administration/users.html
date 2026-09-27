@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users | Career Platform{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <h1>Manage users &amp; roles</h1>
+        <p>Assign roles and control account access so the platform stays fair and safe.</p>
+    </section>
+
+    {% if messages %}
+        <ul class="message-list">
+            {% for message in messages %}
+                <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="cart-table-wrap">
+        <table class="cart-table admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Username</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Account</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.user.username }}</td>
+                        <td>{{ row.user.email|default:"—" }}</td>
+                        <td>
+                            {% if row.user.is_active %}
+                                <span class="status-pill status-open">Active</span>
+                            {% else %}
+                                <span class="status-pill status-closed">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'admin_user_set_role' row.user.id %}" class="inline-form">
+                                {% csrf_token %}
+                                <select name="role" aria-label="Role for {{ row.user.username }}">
+                                    {% for role in roles %}
+                                        <option value="{{ role }}" {% if role == row.role %}selected{% endif %}>{{ role }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="button-small" type="submit">Set</button>
+                            </form>
+                        </td>
+                        <td>
+                            {% if row.user != request.user %}
+                                <form method="post" action="{% url 'admin_user_toggle_active' row.user.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button class="remove-button" type="submit">
+                                        {% if row.user.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="muted">You</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

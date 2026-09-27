@@ -18,11 +18,23 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from accounts import views as accounts_views
-from . import views
+from . import admin_views, views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
+
+    # Administrator dashboard (User Stories 21-23)
+    path('manage/', admin_views.dashboard, name='admin_dashboard'),
+    path('manage/users/', admin_views.users_list, name='admin_users'),
+    path('manage/users/<int:user_id>/role/', admin_views.user_set_role, name='admin_user_set_role'),
+    path('manage/users/<int:user_id>/toggle-active/', admin_views.user_toggle_active, name='admin_user_toggle_active'),
+    path('manage/jobs/', admin_views.jobs_list, name='admin_jobs'),
+    path('manage/jobs/<int:job_id>/close/', admin_views.job_close, name='admin_job_close'),
+    path('manage/jobs/<int:job_id>/delete/', admin_views.job_delete, name='admin_job_delete'),
+    path('manage/export/users/', admin_views.export_users, name='admin_export_users'),
+    path('manage/export/jobs/', admin_views.export_jobs, name='admin_export_jobs'),
+    path('manage/export/applications/', admin_views.export_applications, name='admin_export_applications'),
 
     # Job seeker listing
     path('jobs/', views.jobs_page, name='jobs_page'),

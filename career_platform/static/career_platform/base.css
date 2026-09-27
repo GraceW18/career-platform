@@ -675,3 +675,113 @@ a.listing-tag:focus-visible {
         padding: 14px 0;
     }
 }
+
+/* --- Administrator dashboard (User Stories 21-23) --- */
+.status-open {
+    background: #eaf3e9;
+    color: #2f6b34;
+}
+
+.status-draft {
+    background: #f6f0df;
+    color: #7a6420;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #245f83;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #5a6b76;
+}
+
+.export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0 32px;
+}
+
+.message-list {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #edf2f5;
+    color: #3c5667;
+}
+
+.message.success {
+    background: #eaf3e9;
+    color: #2f6b34;
+}
+
+.message.error {
+    background: #fbecec;
+    color: #a3352f;
+}
+
+.admin-table td {
+    vertical-align: middle;
+}
+
+.inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.action-cell {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.button-small {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #245f83;
+    color: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.button-small:hover,
+.button-small:focus-visible {
+    background: #1d4d6b;
+}
+
+.muted {
+    color: #8a969f;
+    font-size: 0.85rem;
+}

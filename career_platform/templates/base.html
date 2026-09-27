@@ -14,7 +14,11 @@
             <a class="brand" href="{% url 'home' %}">Career Platform</a>
             <nav class="main-nav" aria-label="Main navigation">
                 {% if user.is_authenticated %}
-                    {% if user.recruiter_profile %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                        <a href="{% url 'admin_users' %}">Users</a>
+                        <a href="{% url 'admin_jobs' %}">Moderate Jobs</a>
+                    {% elif user.recruiter_profile %}
                         <a href="{% url 'jobs:post' %}">Post a Job</a>
                         <a href="{% url 'jobs:my_postings' %}">My Postings</a>
                         <a href="{% url 'candidates_page' %}">Candidates</a>
@@ -30,7 +34,7 @@
                 {% endif %}
             </nav>
             <div class="header-actions">
-                {% if not user.is_authenticated or not user.recruiter_profile %}
+                {% if not user.is_authenticated or not user.recruiter_profile and not user.is_staff %}
                     {% with count=request.session.job_cart|length %}
                         <a class="cart-icon" href="{% url 'cart_page' %}"
                            aria-label="Cart, {{ count }} saved jobs" title="Cart">
