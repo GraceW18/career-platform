@@ -16,7 +16,9 @@
 <p><strong>Company:</strong> {{ object.company_name }}</p>
 <p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
 <p>{% if object.is_remote %}Remote{% else %}On-site{% endif %}</p>
-<p>{% if object.visa_sponsorship %}Visa sponsorship available{% endif %}</p>
+{% if object.visa_sponsorship %}
+    <p>Visa sponsorship available</p>
+{% endif %}
 
 <h3>Description</h3>
 <p>{{ object.description }}</p>
@@ -32,21 +34,34 @@
     <p><strong>Application deadline:</strong> {{ object.application_deadline }}</p>
 {% endif %}
 
+{# Apply Button Area (Story 3) #}
 {% if object.is_open %}
-    {% if request.user.is_authenticated and not request.user.recruiter_profile %}
-        <form method="post" action="{% url 'jobs:apply' object.pk %}">
-            {% csrf_token %}
-            <button class="button" type="submit">Apply</button>
-        </form>
-    {% elif not request.user.is_authenticated %}
-        <a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to apply</a>
+    {% if is_job_seeker %}
+        {% if has_applied %}
+            <p><strong>You have already applied to this role.</strong></p>>
+        {% elif profile_complete %}
+            <a class="button" href="{% url 'applications:apply' object.pk %}">
+                Apply now
+            </a>
+        {% else %}
+            <p>Complete Your Profile Before Applying.
+                Still Needed: {{ missing_fields|join:", " }}.
+            </p>
+            <a href="{% url 'accounts:profile' %}">Go To My Profile</a>
+        {% endif %}
+    {% elif user.is_authenticated %}
+        <p><em>Recrutiers cannot apply to job postings.</em></p>
+    {% else %}
+        <a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">
+            Sign In To Apply
+        </a>
     {% endif %}
 {% else %}
     <p><em>This posting is no longer accepting applications.</em></p>
 {% endif %}
 
+{# Recruiter edit link (Story 11) #}
 {% if request.user == object.recruiter.user %}
-    {# Only show Edit link to recruiter who owns this posting. #}
-    <a href="{% url 'jobs:edit' object.pk %}">Edit this posting</a>
+    <a href="{% url 'jobs:edit' object.pk %}">Edit This Posting</a>
 {% endif %}
 {% endblock %}

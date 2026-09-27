@@ -36,6 +36,7 @@ urlpatterns = [
     path('cart/<int:job_id>/remove/', views.remove_from_cart, name='remove_from_cart'),
     path('candidates/', views.candidates_page, name='candidates_page'),
     path('applications/', views.applications_page, name='applications_page'),
+    path('applications/', include('applications.urls')),
 
     path('accounts/', include('accounts.urls')), # signup + profile
 
