@@ -1,0 +1,15 @@
+<form class="job-search" method="get" aria-label="Filter jobs">
+    <div class="search-fields">
+        {% for field in search_form %}
+        <div class="search-field">
+            {{ field.label_tag }} {{ field }}
+            {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+    </div>
+    {{ search_form.non_field_errors }}
+    <p class="search-help">All selected filters must match. Salary filters match overlapping annual USD ranges.</p>
+    <button class="button" type="submit">Apply filters</button>
+    <a class="button" href="{{ request.path }}">Reset search filters</a>
+</form>

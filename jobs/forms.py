@@ -5,8 +5,9 @@ NOTE_MAX_LENGTH = 1000
 
 SHARED_FIELDS = [
     "title",
-    "company_name", 
-    "description", 
+    "company_name",
+    "location",
+    "description",
     "qualifications",
     "required_skills",
     "employment_type",
@@ -15,7 +16,7 @@ SHARED_FIELDS = [
     "visa_sponsorship",
     "salary_min",
     "salary_max",
-    "latitude", 
+    "latitude",
     "longitude",
     "application_deadline",
 ]
@@ -27,12 +28,6 @@ SHARED_WIDGETS = {
 }
 
 class JobPostingCreateForm(forms.ModelForm):
-    """
-    Handles inputs + validation for creating/editing a JobPosting
-
-    This is used by both JobPostingCreateView and JobPostingUpdateView in views.py
-    """
-
     required_skills = forms.CharField(
         required=False,
         help_text='Enter skills separated by commas, e.g. Python, Django, SQL',
@@ -44,15 +39,18 @@ class JobPostingCreateForm(forms.ModelForm):
         fields = SHARED_FIELDS
         widgets = SHARED_WIDGETS
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and isinstance(self.instance.required_skills, list):
+            self.initial['required_skills'] = ', '.join(skill for skill in self.instance.required_skills if isinstance(skill, str))
+
     def clean_required_skills(self):
-        # converts inputs into combined list
         value = self.cleaned_data.get("required_skills", "")
         if not value:
             return []
         return [skill.strip() for skill in value.split(",") if skill.strip()]
 
     def clean(self):
-        # checks that data in input fields is valid
         cleaned_data = super().clean()
         salary_min = cleaned_data.get("salary_min")
         salary_max = cleaned_data.get("salary_max")

@@ -1,5 +1,3 @@
-{# Public detail page for a single JobPosting #}
-
 {% extends "base.html" %}
 {% block title %}{{ object.title }} | Career Platform{% endblock %}
 
@@ -13,6 +11,7 @@
 {% endif %}
 <h1>{{ object.title }}</h1>
 <p><strong>Status:</strong> {{ object.get_status_display }}</p>
+<p><strong>Location:</strong> {{ object.location|default:"Not listed" }}</p>
 <p><strong>Company:</strong> {{ object.company_name }}</p>
 <p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
 <p>{% if object.is_remote %}Remote{% else %}On-site{% endif %}</p>
@@ -34,7 +33,6 @@
     <p><strong>Application deadline:</strong> {{ object.application_deadline }}</p>
 {% endif %}
 
-{# Apply Button Area (Story 3) #}
 {% if object.is_open %}
     {% if is_job_seeker %}
         {% if has_applied %}
@@ -60,7 +58,6 @@
     <p><em>This posting is no longer accepting applications.</em></p>
 {% endif %}
 
-{# Recruiter edit link (Story 11) #}
 {% if request.user == object.recruiter.user %}
     <a href="{% url 'jobs:edit' object.pk %}">Edit This Posting</a>
 {% endif %}

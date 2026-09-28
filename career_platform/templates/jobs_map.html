@@ -15,17 +15,43 @@
         <p>Open roles with a saved location are shown on the map.</p>
     </section>
 
+    <a href="{% url 'jobs_page' %}?{{ search_query }}">Browse all search matches (without radius)</a>
+    {% include "includes/job_search.html" %}
     <div class="map-controls">
+        <label for="commute-radius">Preferred radius</label>
+        <select id="commute-radius">
+            <option value="">Any distance</option>
+            <option value="5">5 miles</option><option value="10">10 miles</option>
+            <option value="25">25 miles</option><option value="50">50 miles</option>
+            <option value="100">100 miles</option>
+        </select>
+        <button class="button" id="reset-radius" type="button">Reset radius</button>
         <button class="button" id="find-location" type="button">Use my location</button>
         <p id="location-message" aria-live="polite">Select the button to see distances from your location.</p>
     </div>
 
+    <p id="map-count" role="status">{{ jobs|length }} mapped roles</p>
+    <p>Distances are straight-line miles, not driving routes. Radius preferences last for this browser tab’s session.</p>
+    {% if unmapped_count %}<p>{{ unmapped_count }} matching role{{ unmapped_count|pluralize }} without valid coordinates cannot appear on this map.</p>{% endif %}
+    <noscript><p>Enable JavaScript for map and radius filtering. The list below still shows matching mapped jobs.</p></noscript>
+    <p id="map-message" role="status"></p>
     <div id="jobs-map" aria-label="Map showing open job postings"></div>
 
     {% if not map_jobs %}
-        <p class="map-note">There are no open job postings with map locations yet.</p>
+        <p class="map-note">No mapped jobs match these search filters. Adjust or reset the search filters above.</p>
     {% endif %}
 
+    <section class="listing map-results" aria-label="Mapped job results">
+        {% for job in jobs %}
+        <article class="listing-card" data-job-id="{{ job.pk }}">
+            <div><h2><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></h2>
+            <p>{{ job.company_name }} · {{ job.location|default:"Location not listed" }}</p>
+            <p>{% if job.is_remote %}Remote{% else %}On-site{% endif %} · {% if job.visa_sponsorship %}Visa sponsorship available{% else %}No visa sponsorship{% endif %}</p>
+            <p data-distance></p></div>
+        </article>
+        {% endfor %}
+    </section>
+    <p id="radius-empty" hidden>No jobs within this radius. Increase or reset the radius, or adjust your search filters.</p>
     {{ map_jobs|json_script:"map-jobs" }}
 {% endblock %}
 
@@ -33,5 +59,5 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin=""></script>
-    <script src="{% static 'career_platform/jobs_map.js' %}"></script>
+    <script type="module" src="{% static 'career_platform/jobs_map.js' %}"></script>
 {% endblock %}
