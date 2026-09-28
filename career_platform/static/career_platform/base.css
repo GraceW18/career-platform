@@ -706,7 +706,6 @@ a.listing-tag:focus-visible {
     }
 }
 
-/* --- Administrator dashboard (User Stories 21-23) --- */
 .status-open {
     background: #eaf3e9;
     color: #2f6b34;
@@ -815,3 +814,16 @@ a.listing-tag:focus-visible {
     color: #8a969f;
     font-size: 0.85rem;
 }
+
+.job-search { margin: 1.5rem 0; padding: 1.25rem 0; border-block: 1px solid #cdd5db; }
+.search-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.search-field { display: flex; flex-direction: column; gap: .4rem; }
+.search-field input, .search-field select, #commute-radius { padding: .65rem; border: 1px solid #8998a2; border-radius: 3px; max-width: 100%; }
+.search-field small, .search-help { font-size: .85rem; }
+.search-field .errorlist { color: #a3352f; }
+.map-results { margin-top: 1.5rem; }
+[hidden] { display: none !important; }
+
+.job-search .search-help { margin: 1rem 0; }
+.map-controls { flex-wrap: wrap; }
+.map-controls select { min-width: 130px; }

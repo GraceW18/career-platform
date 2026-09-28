@@ -311,7 +311,6 @@ class RecruiterUserStoriesTests(UserStoryTestDataMixin, TestCase):
 
 
 class MapDistanceStoryTests(UserStoryTestDataMixin, TestCase):
-    @unittest.expectedFailure
     def test_kan9_map_exposes_nearby_distance_filtering(self):
         user, _ = self.make_job_seeker()
         recruiter_user, recruiter = self.make_recruiter()

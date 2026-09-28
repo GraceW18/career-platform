@@ -16,3 +16,9 @@ Our web application bridges this gap to help young professionals find opportunit
 - Krish Visram: Developer + Front-End
 
   Designated Client: Om Patil (CS 2340 TA)
+
+## Search and nearby jobs
+
+Samik's KAN-4, KAN-9, and KAN-10 are integrated with the existing Django list and Leaflet map. Run `python manage.py migrate` for the new location field. See [search setup, behavior, and tests](docs/search-stories.md).
+
+For hosting, follow the [PythonAnywhere deployment guide](docs/pythonanywhere.md). Production configuration, static collection, and SQLite/MySQL options are included.
