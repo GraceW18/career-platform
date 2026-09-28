@@ -1,5 +1,3 @@
-"""Cross-feature regression checks for the mainline/search integration."""
-
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -7,7 +5,6 @@ from django.urls import reverse
 from accounts.models import JobSeekerProfile, RecruiterProfile
 from applications.models import Application
 from jobs.models import JobPosting
-
 
 class CareerWorkflowTests(TestCase):
     @classmethod

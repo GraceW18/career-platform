@@ -18,7 +18,7 @@
                 <h2>{{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}</h2>
                 <p>Applied {{ application.created_at|date:"M j, Y" }}</p>
             </div>
-            {# Story 20: link to full one-page candidate review #}
+
             <a href="{% url 'applications:applicant_detail' application.pk %}"
                class="button"
                style="font-size:0.85rem; padding:6px 14px; white-space:nowrap;">

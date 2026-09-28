@@ -8,7 +8,6 @@ from jobs.models import JobPosting
 from jobs.search import JobSearchForm, search_jobs
 import math
 
-
 def _is_recruiter(request):
     return request.user.is_authenticated and hasattr(request.user, 'recruiter_profile')
 
@@ -21,7 +20,6 @@ def jobs_page(request):
     search_form, jobs = search_jobs(request.GET)
     cart_ids = request.session.get('job_cart', [])
 
-    # Build the set of job IDs this job seeker has already applied to so the listing card shows "Applied" instead of "Apply Now"
     applied_ids = set()
     if request.user.is_authenticated and hasattr(request.user, 'job_seeker_profile'):
         applied_ids = set(
@@ -48,7 +46,6 @@ def jobs_map_page(request):
         'search_query': request.GET.urlencode(), 'unmapped_count': len(matches) - len(jobs),
     })
 
-
 @require_POST
 def add_to_cart(request, job_id):
     if _is_recruiter(request):
@@ -58,7 +55,7 @@ def add_to_cart(request, job_id):
     if job_id not in cart_ids:
         cart_ids.append(job_id)
         request.session['job_cart'] = cart_ids
-    # Rebuild a local URL from recognized filter names; never trust a return URL.
+
     query = QueryDict(request.POST.get('search_query', ''))
     preserved = QueryDict(mutable=True)
     for key in JobSearchForm.base_fields:

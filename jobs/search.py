@@ -1,8 +1,5 @@
-"""Shared validated search for the existing list and Leaflet map pages."""
-
 from django import forms
 from .models import JobPosting
-
 
 class JobSearchForm(forms.Form):
     title = forms.CharField(required=False, max_length=255, label="Job title")
@@ -47,7 +44,6 @@ class JobSearchForm(forms.Form):
             self.add_error("salary_max", "Maximum salary must be at least the minimum.")
         return data
 
-
 def search_jobs(parameters):
     form = JobSearchForm(parameters)
     if not form.is_valid():
@@ -59,7 +55,7 @@ def search_jobs(parameters):
     for field in ("title", "location"):
         if values[field]:
             jobs = jobs.filter(**{field + "__icontains": values[field]})
-    # Inclusive interval overlap. Unknown bounds cannot satisfy the relevant comparison.
+
     if values["salary_min"] is not None:
         jobs = jobs.filter(salary_max__gte=values["salary_min"])
     if values["salary_max"] is not None:
@@ -73,8 +69,7 @@ def search_jobs(parameters):
         for skill in values["skills"].split(",")
         if skill.strip()
     }
-    # Preserve the team's JSON skill schema. SQLite has no JSON containment lookup;
-    # exact matching here is portable to PythonAnywhere's MySQL as well.
+
     return form, [
         job
         for job in jobs

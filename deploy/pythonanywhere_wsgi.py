@@ -1,5 +1,3 @@
-"""Copy into the WSGI file linked on PythonAnywhere's Web tab."""
-
 import os
 import sys
 from pathlib import Path

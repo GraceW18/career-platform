@@ -695,7 +695,6 @@ a.listing-tag:focus-visible {
     }
 }
 
-/* --- Administrator dashboard (User Stories 21-23) --- */
 .status-open {
     background: #eaf3e9;
     color: #2f6b34;
@@ -805,7 +804,6 @@ a.listing-tag:focus-visible {
     font-size: 0.85rem;
 }
 
-/* Search uses the existing form and listing vocabulary. */
 .job-search { margin: 1.5rem 0; padding: 1.25rem 0; border-block: 1px solid #cdd5db; }
 .search-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
 .search-field { display: flex; flex-direction: column; gap: .4rem; }

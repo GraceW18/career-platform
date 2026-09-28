@@ -1,5 +1,3 @@
-"""Run an isolated, deterministic database for browser tests; never use real data."""
-
 import os
 import signal
 import sys
@@ -10,7 +8,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["DJANGO_SETTINGS_MODULE"] = "career_platform.settings"
 from django.conf import settings
 
-# Let the temporary-directory context clean up when Playwright stops the server.
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
 with tempfile.TemporaryDirectory(prefix="career-browser-") as folder:

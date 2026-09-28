@@ -1,12 +1,10 @@
-"""PythonAnywhere settings; secrets are loaded identically by WSGI and manage.py."""
-
 import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-from .settings import *  # noqa: F403
+from .settings import *
 
 load_dotenv(
     os.environ.get(
@@ -32,7 +30,7 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
-# Trust only the hosting reverse proxy. Revisit this if moving to another host.
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False

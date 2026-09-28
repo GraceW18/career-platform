@@ -1,5 +1,3 @@
-"""Run with python -m unittest discover -s tests -p 'test_*.py'."""
-
 import os
 import secrets
 import subprocess
@@ -9,7 +7,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-
 
 class DeploymentSettingsTests(unittest.TestCase):
     def run_settings(self, extra, code):

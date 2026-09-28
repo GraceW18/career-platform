@@ -85,9 +85,7 @@ if (!window.L) {
     radiusSelect.value = String(
       parseRadius(sessionStorage.getItem(radiusKey)) ?? "",
     );
-  } catch {
-    /* Storage can be unavailable in privacy-restricted browsers. */
-  }
+  } catch {}
   const rows = new Map(
     [...document.querySelectorAll("[data-job-id]")].map((row) => [
       Number(row.dataset.jobId),
@@ -140,9 +138,7 @@ if (!window.L) {
   function changeRadius() {
     try {
       sessionStorage.setItem(radiusKey, radiusSelect.value);
-    } catch {
-      /* Filtering works without persistence. */
-    }
+    } catch {}
     if (origin)
       locationMessage.textContent =
         "Distances are measured in a straight line. Your location stays in this page.";
@@ -204,8 +200,6 @@ if (!window.L) {
   }
   locate.addEventListener("click", locateUser);
 
-  // Restore an active preference without storing coordinates or prompting again.
-  // Browsers without the Permissions API keep the explicit button fallback.
   if (parseRadius(radiusSelect.value) !== null && navigator.permissions) {
     navigator.permissions
       .query({ name: "geolocation" })
@@ -217,8 +211,6 @@ if (!window.L) {
         )
           locateUser();
       })
-      .catch(() => {
-        /* An unsupported permission query must not break manual location. */
-      });
+      .catch(() => {});
   }
 }
