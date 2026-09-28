@@ -25,6 +25,7 @@ class JobSeekerProfile(models.Model):
     )
 
     resume = models.FileField(
+        upload_to="resumes/",
         blank=True,
         null=True,
         validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
@@ -38,8 +39,10 @@ class JobSeekerProfile(models.Model):
         Currently requires a headline and an email address on their account.
         NOTE: we can expand this check as more required profile fields are added
         (e.g resume upload from Aniketh's user story, phone number, etc.)
+
+        #TODO: add resume condition back when Aniketh done of user story
         """
-        return bool(self.headline and self.user.email and self.resume)
+        return bool(self.headline and self.user.email)
 
     @property
     def missing_profile_fields(self):
@@ -52,8 +55,10 @@ class JobSeekerProfile(models.Model):
             missing.append("a headline")
         if not self.user.email:
             missing.append("an email address")
+        """
         if not self.resume:
             missing.append("a resume (PDF)")
+        """
         return missing
 
     def __str__(self):
