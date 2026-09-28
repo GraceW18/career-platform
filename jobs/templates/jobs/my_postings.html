@@ -10,6 +10,7 @@
     {% for posting in postings %}
     <li>
         <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
+        (<a href="{% url 'jobs:posting_applications' posting.pk %}">Applicants ({{ posting.applications.count }})</a>)
         (<a href="{% url 'jobs:edit' posting.pk %}">edit</a>)
     </li>
     {% empty %}
