@@ -1,5 +1,11 @@
 {# Shared by both "Post a new job" (Create) and "Edit job" (Updated) #}
 {% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
 
 {%block title %}
     {% if object %}
@@ -27,9 +33,22 @@
     {# Renders every field from JobPostingForm as labeled <p> block #}
         {{ form.as_p }}
 
+        <div class="location-field">
+            <label>Office location</label>
+            <p class="map-note">Click the map to drop a pin where the job is based. Drag the pin to fine-tune it.</p>
+            <div id="location-picker" class="location-map" aria-label="Map for choosing the office location"></div>
+            <p id="location-status" class="map-note" aria-live="polite">No pin set. Click the map to place one.</p>
+            <button type="button" class="remove-button" id="clear-pin">Clear pin</button>
+        </div>
+
         <button type="submit">
             {% if object %}Save Changes{% else %}Publish{% endif %}
         </button>
     </form>
 </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'career_platform/job_location.js' %}"></script>
 {% endblock %}

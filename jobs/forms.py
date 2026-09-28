@@ -24,6 +24,8 @@ SHARED_WIDGETS = {
     "application_deadline": forms.DateInput(attrs={"type": "date"}),
     "description": forms.Textarea(attrs={"rows": 5}),
     "qualifications": forms.Textarea(attrs={"rows": 4}),
+    "latitude": forms.HiddenInput(),
+    "longitude": forms.HiddenInput(),
 }
 
 class JobPostingCreateForm(forms.ModelForm):
@@ -60,6 +62,19 @@ class JobPostingCreateForm(forms.ModelForm):
         if salary_min is not None and salary_max is not None and salary_min > salary_max:
             raise forms.ValidationError(
                 "Minimum salary cannot be greater than maximum salary."
+            )
+        
+        lat = cleaned_data.get("latitude")
+        long = cleaned_data.get("longitude")
+
+        if (lat is None) != (long is None):
+            raise forms.ValidationError(
+                "Location pin is not completed. Please select a location on the map or clean the pin."
+            )
+         
+        if lat is not None and (-90 <= lat <= 90 and -180 <= long <= 180) is False:
+            raise forms.ValidationError(
+                "Location is pinned out of range."
             )
 
         return cleaned_data

@@ -388,6 +388,17 @@ form button[type="submit"]:not(.signout-button):not(.remove-button):focus-visibl
     font-size: 0.9rem;
 }
 
+.location-field {
+    margin: 16px 0;
+}
+
+.location-map {
+    height: 320px;
+    margin: 8px 0;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+}
+
 #jobs-map {
     height: 480px;
     border: 1px solid #d9dee3;

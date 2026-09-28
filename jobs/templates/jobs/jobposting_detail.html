@@ -1,6 +1,13 @@
 {# Public detail page for a single JobPosting #}
 
 {% extends "base.html" %}
+{% load static l10n %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
 {% block title %}{{ object.title }} | Career Platform{% endblock %}
 
 {% block content %}
@@ -25,6 +32,14 @@
 
 <h3>Qualifications</h3>
 <p>{{ object.qualifications }}</p>
+
+{% if object.latitude is not None and object.longitude is not None %}
+    <h3>Location</h3>
+    <div id="location-display" class="location-map"
+         data-lat="{{ object.latitude|unlocalize }}"
+         data-lng="{{ object.longitude|unlocalize }}"
+         aria-label="Map showing where this job is based"></div>
+{% endif %}
 
 {% if object.salary_min or object.salary_max %}
     <p><strong>Salary:</strong> {{ object.salary_min }} - {{ object.salary_max }}</p>
@@ -64,4 +79,9 @@
 {% if request.user == object.recruiter.user %}
     <a href="{% url 'jobs:edit' object.pk %}">Edit This Posting</a>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'career_platform/job_location.js' %}"></script>
 {% endblock %}
