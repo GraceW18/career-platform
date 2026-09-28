@@ -18,6 +18,10 @@ class JobSeekerProfile(models.Model):
     skills = models.JSONField(default=list, blank=True)
     education = models.TextField(blank=True)
     experience = models.TextField(blank=True)
+    links = models.TextField(
+        blank=True,
+        help_text="Relevant links (portfolio, LinkedIn, GitHub, etc.), one per line.",
+    )
     privacy_level = models.CharField(
         max_length=20,
         choices=PrivacyLevel.choices,
