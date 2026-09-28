@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Applicants | Career Platform{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'jobs:my_postings' %}">← My Postings</a></p>
+<h1>Applicants for {{ posting.title }}</h1>
+
+{% if messages %}
+    <ul class="site-messages">
+        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+{% endif %}
+
+<section class="listing" aria-label="Applications">
+    {% for application in applications %}
+        <article class="listing-card">
+            <div>
+                <h2>{{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}</h2>
+                <p>Applied {{ application.created_at|date:"M j, Y" }}</p>
+            </div>
+            <form method="post" class="status-update-form">
+                {% csrf_token %}
+                <input type="hidden" name="application_id" value="{{ application.pk }}">
+                <label for="status-{{ application.pk }}">Status</label>
+                <select id="status-{{ application.pk }}" name="status">
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Save</button>
+            </form>
+        </article>
+    {% empty %}
+        <div class="empty-state"><p>No applications yet.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}
