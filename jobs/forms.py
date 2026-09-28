@@ -1,13 +1,33 @@
 from django import forms
 from .models import JobPosting
 
-class JobPostingForm(forms.ModelForm):
-    """
-    Handles inputs + validation for creating/editing a JobPosting
+NOTE_MAX_LENGTH = 1000
 
-    This is used by both JobPostingCreateView and JobPostingUpdateView in views.py
-    """
+SHARED_FIELDS = [
+    "title",
+    "company_name",
+    "location",
+    "description",
+    "qualifications",
+    "required_skills",
+    "employment_type",
+    "employment_period",
+    "is_remote",
+    "visa_sponsorship",
+    "salary_min",
+    "salary_max",
+    "latitude",
+    "longitude",
+    "application_deadline",
+]
 
+SHARED_WIDGETS = {
+    "application_deadline": forms.DateInput(attrs={"type": "date"}),
+    "description": forms.Textarea(attrs={"rows": 5}),
+    "qualifications": forms.Textarea(attrs={"rows": 4}),
+}
+
+class JobPostingCreateForm(forms.ModelForm):
     required_skills = forms.CharField(
         required=False,
         help_text='Enter skills separated by commas, e.g. Python, Django, SQL',
@@ -16,37 +36,21 @@ class JobPostingForm(forms.ModelForm):
 
     class Meta:
         model = JobPosting
-        fields = [
-            "title",
-            "company_name", 
-            "description", 
-            "qualifications",
-            "required_skills",
-            "employment_type",
-            "is_remote",
-            "visa_sponsorship",
-            "salary_min",
-            "salary_max",
-            "latitude", 
-            "longitude",
-            "application_deadline",
-        ]
-        widgets = {
-            # date picker in browser
-            "application_deadline": forms.DateInput(attrs={"type": "date"}),
-            "description": forms.Textarea(attrs={"rows": 5}),
-            "qualifications": forms.Textarea(attrs={"rows": 4}),
-        }
+        fields = SHARED_FIELDS
+        widgets = SHARED_WIDGETS
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and isinstance(self.instance.required_skills, list):
+            self.initial['required_skills'] = ', '.join(skill for skill in self.instance.required_skills if isinstance(skill, str))
 
     def clean_required_skills(self):
-        # converts inputs into combined list
         value = self.cleaned_data.get("required_skills", "")
         if not value:
             return []
         return [skill.strip() for skill in value.split(",") if skill.strip()]
 
     def clean(self):
-        # checks that data in input fields is valid
         cleaned_data = super().clean()
         salary_min = cleaned_data.get("salary_min")
         salary_max = cleaned_data.get("salary_max")
@@ -57,3 +61,7 @@ class JobPostingForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+class JobPostingEditForm(JobPostingCreateForm):
+    class Meta(JobPostingCreateForm.Meta):
+        fields = SHARED_FIELDS + ["status"]

@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Browser-test tooling and generated assets
+node_modules/
+test-results/
+playwright-report/
+staticfiles/
+dist/
+
+# Private deployment settings
+*.env
+
+# User-uploaded files
+/media/

@@ -1,58 +1,68 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.urls import reverse
+from django.http import QueryDict
 from accounts.models import JobSeekerProfile
 from applications.models import Application
 from jobs.models import JobPosting
-
+from jobs.search import JobSearchForm, search_jobs
+import math
 
 def _is_recruiter(request):
     return request.user.is_authenticated and hasattr(request.user, 'recruiter_profile')
 
-
 def home(request):
     return render(request, 'home.html')
-
 
 def jobs_page(request):
     if _is_recruiter(request):
         return redirect('home')
-    jobs = JobPosting.objects.filter(status=JobPosting.Status.OPEN).order_by('title')
+    search_form, jobs = search_jobs(request.GET)
     cart_ids = request.session.get('job_cart', [])
-    return render(request, 'jobs.html', {'jobs': jobs, 'cart_ids': cart_ids})
 
+    applied_ids = set()
+    if request.user.is_authenticated and hasattr(request.user, 'job_seeker_profile'):
+        applied_ids = set(
+            request.user.job_seeker_profile.applications
+            .values_list('job_posting_id', flat=True)
+        )
+    return render(request, 'jobs.html', {'jobs': jobs, 'search_form': search_form, 'search_query': request.GET.urlencode(), 'cart_ids': cart_ids, 'applied_ids': applied_ids})
 
 def jobs_map_page(request):
     if _is_recruiter(request):
         return redirect('home')
-    jobs = JobPosting.objects.filter(
-        status=JobPosting.Status.OPEN,
-        latitude__isnull=False,
-        longitude__isnull=False,
-    ).order_by('title')
+    search_form, matches = search_jobs(request.GET)
+    jobs = [job for job in matches if job.latitude is not None and job.longitude is not None
+            and math.isfinite(job.latitude) and math.isfinite(job.longitude)
+            and -90 <= job.latitude <= 90 and -180 <= job.longitude <= 180]
     map_jobs = [
-        {
-            'title': job.title,
-            'company': job.company_name,
-            'latitude': job.latitude,
-            'longitude': job.longitude,
-            'url': job.get_absolute_url(),
-        }
+        {'id': job.pk, 'title': job.title, 'company': job.company_name,
+         'location': job.location, 'latitude': job.latitude, 'longitude': job.longitude,
+         'url': job.get_absolute_url()}
         for job in jobs
     ]
-    return render(request, 'jobs_map.html', {'map_jobs': map_jobs})
-
+    return render(request, 'jobs_map.html', {
+        'map_jobs': map_jobs, 'jobs': jobs, 'search_form': search_form,
+        'search_query': request.GET.urlencode(), 'unmapped_count': len(matches) - len(jobs),
+    })
 
 @require_POST
 def add_to_cart(request, job_id):
     if _is_recruiter(request):
         return redirect('home')
-    get_object_or_404(JobPosting, pk=job_id)
+    get_object_or_404(JobPosting, pk=job_id, status=JobPosting.Status.OPEN)
     cart_ids = request.session.get('job_cart', [])
     if job_id not in cart_ids:
         cart_ids.append(job_id)
         request.session['job_cart'] = cart_ids
-    return redirect('jobs_page')
 
+    query = QueryDict(request.POST.get('search_query', ''))
+    preserved = QueryDict(mutable=True)
+    for key in JobSearchForm.base_fields:
+        if key in query:
+            preserved[key] = query[key]
+    target = reverse('jobs_page')
+    return redirect(target + ('?' + preserved.urlencode() if preserved else ''))
 
 def cart_page(request):
     if _is_recruiter(request):
@@ -65,7 +75,6 @@ def cart_page(request):
     jobs = [jobs_by_id[job_id] for job_id in cart_ids if job_id in jobs_by_id]
     return render(request, 'cart.html', {'jobs': jobs})
 
-
 @require_POST
 def remove_from_cart(request, job_id):
     if _is_recruiter(request):
@@ -73,7 +82,6 @@ def remove_from_cart(request, job_id):
     cart_ids = request.session.get('job_cart', [])
     request.session['job_cart'] = [saved_id for saved_id in cart_ids if saved_id != job_id]
     return redirect('cart_page')
-
 
 def candidates_page(request):
     if not _is_recruiter(request):
@@ -83,7 +91,6 @@ def candidates_page(request):
     ).select_related('user').order_by('user__first_name', 'user__last_name')
     return render(request, 'candidates.html', {'candidates': candidates})
 
-
 def applications_page(request):
     applications = Application.objects.none()
     if request.user.is_authenticated:
@@ -91,7 +98,3 @@ def applications_page(request):
             job_seeker__user=request.user
         ).select_related('job_posting').order_by('-created_at')
     return render(request, 'applications.html', {'applications': applications})
-
-
-def login_page(request):
-    return render(request, 'login.html')

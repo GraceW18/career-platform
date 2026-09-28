@@ -14,6 +14,8 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
@@ -48,6 +50,7 @@ urlpatterns = [
     path('cart/<int:job_id>/remove/', views.remove_from_cart, name='remove_from_cart'),
     path('candidates/', views.candidates_page, name='candidates_page'),
     path('applications/', views.applications_page, name='applications_page'),
+    path('applications/', include('applications.urls')),
 
     path('accounts/', include('accounts.urls')), # signup + profile
 
@@ -55,3 +58,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 ]
+
+# Serve uploaded media (e.g. resumes) during development.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

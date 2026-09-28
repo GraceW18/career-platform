@@ -14,11 +14,9 @@
                 <div class="avatar" aria-hidden="true">{{ candidate.user.first_name|default:candidate.user.username|slice:":1"|upper }}</div>
                 <h2>{{ candidate.user.get_full_name|default:candidate.user.username }}</h2>
                 <p>{{ candidate.headline|default:"Job seeker" }}</p>
-                {% if candidate.skills %}
-                    <ul class="skill-list" aria-label="Skills">
-                        {% for skill in candidate.skills|slice:":5" %}<li>{{ skill }}</li>{% endfor %}
-                    </ul>
-                {% endif %}
+                {% for skill in candidate.skill_list|slice:":5" %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
             </article>
         {% empty %}
             <div class="empty-state empty-state-wide">

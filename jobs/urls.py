@@ -9,9 +9,9 @@ urlpatterns = [
     # /jobs/mine: logged-in recruiter's own postings list
     path("mine/", views.RecruiterJobPostingListView.as_view(), name="my_postings"),
 
-    path("<int:pk>/apply/", views.apply_to_job, name="apply"),
+    path("<int:pk>/applications/", views.posting_applications, name="posting_applications"),
 
-    # /jobs/<id>/: public detail page for a posting
+    # public detail page for posting
     path("<int:pk>/", views.JobPostingDetailView.as_view(), name="detail"),
 
     # /jobs/<id>/edit/: edit form for one posting (owner-only, enforced in view)

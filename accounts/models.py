@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -17,11 +18,61 @@ class JobSeekerProfile(models.Model):
     skills = models.JSONField(default=list, blank=True)
     education = models.TextField(blank=True)
     experience = models.TextField(blank=True)
+    links = models.TextField(
+        blank=True,
+        help_text="Relevant links (portfolio, LinkedIn, GitHub, etc.), one per line.",
+    )
     privacy_level = models.CharField(
         max_length=20,
         choices=PrivacyLevel.choices,
         default=PrivacyLevel.PUBLIC,
     )
+
+    resume = models.FileField(
+        upload_to="resumes/",
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
+        help_text='PDF resume, uploaded via the profile creation form.',
+    )
+
+    @property
+    def skill_list(self):
+        """Returns skills as a clean list regardless of storage format."""
+        if isinstance(self.skills, dict):
+            return list(self.skills.keys())
+        if isinstance(self.skills, (list, tuple)):
+            return [str(s).strip() for s in self.skills if str(s).strip()]
+        return []
+
+    @property
+    def is_profile_complete(self):
+        """
+        Restriction I made: a job seeker must have the minimum profile info before applying.
+        Currently requires a headline and an email address on their account.
+        NOTE: we can expand this check as more required profile fields are added
+        (e.g resume upload from Aniketh's user story, phone number, etc.)
+
+        #TODO: add resume condition back when Aniketh done of user story
+        """
+        return bool(self.headline and self.user.email)
+
+    @property
+    def missing_profile_fields(self):
+        """
+        Returns a human-readable list of what's still needed to complete the profile.
+        Used in the apply view to tell the job seeker exactly what to fill in.
+        """
+        missing = []
+        if not self.headline:
+            missing.append("a headline")
+        if not self.user.email:
+            missing.append("an email address")
+        """
+        if not self.resume:
+            missing.append("a resume (PDF)")
+        """
+        return missing
 
     def __str__(self):
         return f"Job seeker profile for {self.user}"
