@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Applicants - {{ posting.title }} | Career Platform{% endblock %}
+
+{% block content %}
+<div style="max-width:760px; margin:0 auto;">
+    <p style="margin-bottom:1.5rem;">
+        <a href="{% url 'jobs:my_postings' %}">← My Postings</a>
+    </p>
+
+    <h1 style="margin-bottom:0.25rem;">{{ posting.title }}</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">
+        {{ posting.company_name }}{% if posting.company_name and posting.get_employment_type_display %} · {% endif %}{{ posting.get_employment_type_display }}
+        · <span style="padding:2px 8px; border-radius:4px; font-size:0.8rem;
+                       background:{% if posting.status == 'open' %}#eaf3e9; color:#2f6b34 {% elif posting.status == 'draft' %}#f6f0df; color:#7a6420{% else %}#f1f1f1; color:#666{% endif %};">
+            {{ posting.get_status_display }}
+          </span>
+    </p>
+
+    {% if messages %}
+        <ul style="list-style:none; padding:0; margin:0 0 1.5rem;">
+            {% for message in messages %}
+                <li style="padding:10px 14px; border-radius:4px;
+                           background:{% if message.tags == 'error' %}#fbecec{% else %}#eaf3e9{% endif %};
+                           color:{% if message.tags == 'error' %}#a3352f{% else %}#2f6b34{% endif %};">
+                    {{ message }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {# Summary bar #}
+    <div style="display:flex; align-items:center; justify-content:space-between;
+                margin-bottom:1.25rem;">
+        <p style="margin:0; color:#5c6670;">
+            {% with count=applications|length %}
+                {{ count }} applicant{{ count|pluralize }}
+            {% endwith %}
+        </p>
+        <a href="{% url 'jobs:posting_applications' posting.pk %}"
+           style="font-size:0.875rem; color:#245f83;">
+            Update application statuses →
+        </a>
+    </div>
+
+    {# Applicant rows #}
+    <section aria-label="Applicant list">
+        {% for application in applications %}
+        <article class="listing-card" style="gap:0; padding:0; overflow:hidden; margin-bottom:0.75rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between;
+                        padding:1rem 1.25rem; gap:1rem;">
+
+                {# Left: name + meta #}
+                <div style="min-width:0; flex:1;">
+                    <h2 style="font-size:1rem; margin:0 0 4px;">
+                        {{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}
+                    </h2>
+                    <p style="margin:0; font-size:0.85rem; color:#64748b;">
+                        Applied {{ application.created_at|date:"M j, Y" }}
+                        {% if application.job_seeker.headline %}
+                            · {{ application.job_seeker.headline }}
+                        {% endif %}
+                    </p>
+
+                    {# Skill preview tags #}
+                    {% if application.job_seeker.skills %}
+                    <p style="margin:6px 0 0;">
+                        {% for skill in candidate.skill_list|slice:":5" %}
+                            <li>{{ skill }}</li>
+                        {% endfor %}
+                        {% if application.job_seeker.skills|length > 5 %}
+                            <span style="font-size:0.78rem; color:#94a3b8;">
+                                +{{ application.job_seeker.skills|length|add:"-5" }} more
+                            </span>
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+
+                {# Right: status badge + Review button #}
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;">
+                    <span class="status-pill status-{{ application.status }}"
+                          style="font-size:0.8rem; white-space:nowrap;">
+                        {{ application.get_status_display }}
+                    </span>
+                    <a href="{% url 'applications:applicant_detail' application.pk %}"
+                       class="button"
+                       style="font-size:0.85rem; padding:6px 14px; white-space:nowrap;">
+                        Review Profile →
+                    </a>
+                </div>
+            </div>
+
+            {# Tailored note preview if present #}
+            {% if application.tailored_note %}
+            <div style="border-top:1px solid #e2e8f0; padding:0.75rem 1.25rem;
+                        background:#f8fafc; font-size:0.85rem; color:#5c6670;">
+                <strong style="color:#334155;">Note:</strong>
+                {{ application.tailored_note|truncatechars:180 }}
+            </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <div class="empty-state" style="padding:2.5rem; text-align:center;">
+            <h2>No applications yet</h2>
+            <p>Candidates who apply to this posting will appear here.</p>
+        </div>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}
