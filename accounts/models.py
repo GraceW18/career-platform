@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -23,6 +24,14 @@ class JobSeekerProfile(models.Model):
         default=PrivacyLevel.PUBLIC,
     )
 
+    resume = models.FileField(
+        upload_to="resumes/",
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
+        help_text='PDF resume, uploaded via the profile creation form.',
+    )
+
     @property
     def is_profile_complete(self):
         """
@@ -30,6 +39,8 @@ class JobSeekerProfile(models.Model):
         Currently requires a headline and an email address on their account.
         NOTE: we can expand this check as more required profile fields are added
         (e.g resume upload from Aniketh's user story, phone number, etc.)
+
+        #TODO: add resume condition back when Aniketh done of user story
         """
         return bool(self.headline and self.user.email)
 
@@ -44,6 +55,10 @@ class JobSeekerProfile(models.Model):
             missing.append("a headline")
         if not self.user.email:
             missing.append("an email address")
+        """
+        if not self.resume:
+            missing.append("a resume (PDF)")
+        """
         return missing
 
     def __str__(self):

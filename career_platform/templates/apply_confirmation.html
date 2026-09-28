@@ -7,7 +7,8 @@
     <h1 style="margin-bottom:0.5rem;">Application Submitted!</h1>
     <p style="color:#64748b; margin-bottom:2rem;">
         Your Application to <strong>{{ application.job_posting.title }}</strong>
-        at <strong>{{ application.job_posting.company_name }}</strong>
+        at <strong>{{ application.job_posting.company_name }}</strong> was recieved on
+        <strong>{{ application.created_at|date:"F j, Y" }}</strong> at {{ application.created_at|time:"g:i A" }} UTC.
     </p>
 
     {% if application.tailored_note %}
