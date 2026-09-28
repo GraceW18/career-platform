@@ -4,7 +4,7 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView,ListView, UpdateView
 
-from .forms import JobPostingForm
+from .forms import JobPostingCreateForm, JobPostingEditForm
 from .models import JobPosting
 
 class RecruiterRequiredMixin(LoginRequiredMixin):
@@ -23,7 +23,7 @@ class JobPostingCreateView(RecruiterRequiredMixin, CreateView):
     # Story 11: "Create and publish a job role"
 
     model = JobPosting
-    form_class = JobPostingForm
+    form_class = JobPostingCreateForm
     template_name = "jobs/jobposting_form.html"
 
     def form_valid(self, form):
@@ -51,7 +51,7 @@ class JobPostingUpdateView(RecruiterRequiredMixin, UpdateView):
     # Story 11: "Edit an existing job role", looks up existing object + pre-fills form w/ current values
 
     model = JobPosting
-    form_class = JobPostingForm
+    form_class = JobPostingEditForm
     template_name = "jobs/jobposting_form.html"
 
     def get_queryset(self):
