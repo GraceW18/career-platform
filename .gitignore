@@ -226,3 +226,6 @@ dist/
 
 # Private deployment settings
 *.env
+
+# User-uploaded files
+/media/

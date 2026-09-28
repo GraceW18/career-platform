@@ -21,11 +21,16 @@ with tempfile.TemporaryDirectory(prefix="career-browser-") as folder:
     django.setup()
     from django.core.management import call_command
     from jobs.models import JobPosting
+    from django.contrib.auth.models import User
+    from accounts.models import RecruiterProfile
 
     call_command("migrate", verbosity=0)
+    owner = User.objects.create_user(username="browser-recruiter", password="FixtureOnly-2340")
+    recruiter = RecruiterProfile.objects.create(user=owner, company_name="Browser test fixture")
     for title, latitude in [("Nearby Engineer", 33.78), ("Distant Engineer", 34.77)]:
         JobPosting.objects.create(
             title=title,
+            recruiter=recruiter,
             location="Atlanta, GA",
             company_name="Browser test fixture",
             status="open",

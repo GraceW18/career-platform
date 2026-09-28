@@ -58,7 +58,7 @@ The production configuration refuses to start without a valid secret and allowed
 2. Set **Source code** and **Working directory** to `/home/YOUR_USERNAME/career-platform`.
 3. Set **Virtualenv** to `/home/YOUR_USERNAME/career-platform/.venv`.
 4. Open the **WSGI configuration file linked in the Web tab**. Replace its contents with `deploy/pythonanywhere_wsgi.py` from this repository. Do not merely edit `career_platform/wsgi.py`; PythonAnywhere uses the Web-tab file. The supplied template assumes a checkout at `~/career-platform`.
-5. Under **Static files**, map URL `/static/` to directory `/home/YOUR_USERNAME/career-platform/staticfiles`. There is no uploaded-media directory in the current application.
+5. Under **Static files**, map URL `/static/` to directory `/home/YOUR_USERNAME/career-platform/staticfiles`. Also map URL `/media/` to `/home/YOUR_USERNAME/career-platform/media` for the newly added resume uploads, and create that directory with `mkdir -p ~/career-platform/media`. This matches the current upstream upload implementation: files served through this mapping are accessible to anyone with their URL. Authenticated resume downloads would require a separate application change.
 6. Enable HTTPS/Force HTTPS for your hostname and reload the web app. Production cookies and browser geolocation require HTTPS.
 
 See PythonAnywhere's official [Django deployment guide](https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/) and [static file configuration](https://help.pythonanywhere.com/pages/DjangoStaticFiles/).
@@ -76,7 +76,7 @@ The local automated suite verifies SQLite and production settings. A real Python
 
 ## Updating safely
 
-Back up the hosted database using the database's supported backup tool before migrations (use SQLite's backup API/command for a consistent live backup). Then, in the repository's activated virtualenv:
+Back up uploaded files in `media/` as well as the database. Back up the hosted database using the database's supported backup tool before migrations (use SQLite's backup API/command for a consistent live backup). Then, in the repository's activated virtualenv:
 
 ```sh
 export DJANGO_SETTINGS_MODULE=career_platform.production
