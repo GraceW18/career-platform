@@ -37,6 +37,15 @@ class JobSeekerProfile(models.Model):
     )
 
     @property
+    def skill_list(self):
+        """Returns skills as a clean list regardless of storage format."""
+        if isinstance(self.skills, dict):
+            return list(self.skills.keys())
+        if isinstance(self.skills, (list, tuple)):
+            return [str(s).strip() for s in self.skills if str(s).strip()]
+        return []
+
+    @property
     def is_profile_complete(self):
         """
         Restriction I made: a job seeker must have the minimum profile info before applying.

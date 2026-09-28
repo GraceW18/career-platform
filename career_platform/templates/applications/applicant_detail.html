@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.user.get_full_name|default:profile.user.username }} - {{ posting.title }} | Career Platform{% endblock %}
+
+{% block content %}
+<div style="max-width:980px; margin:0 auto;">
+    <p style="margin-bottom:1.5rem;">
+        <a href="{% url 'applications:applicant_list' posting.pk %}">
+            Applicants for "{{ posting.title }}"
+        </a>
+    </p>
+
+    <div style="display:flex; align-items:flex-start; justify-content:space-between;
+                gap:1rem; margin-bottom:2rem; flex-wrap:wrap;">
+        <div>
+            <h1 style="margin:0 0 4px; font-size:1.6rem;">
+                {{ profile.user.get_full_name|default:profile.user.username }}
+            </h1>
+            {% if profile.headline %}
+                <p style="margin:0; color: #5c6670; font-size:1rem;">{{ profile.headline }}</p>
+            {% endif %}
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+            <span class="status-pill status-{{ application.status }}" style="font-size:0.85rem;">
+                {{ application.get_status_display }}
+            </span>
+            <span style="font-size:0.82rem; color: #94a3b8;">
+                Applied {{ application.created_at|date:"F j, Y" }}
+                at {{ application.created_at|time:"g:i A" }} UTC
+            </span>
+        </div>
+    </div>
+
+    {# Two-column layout #}
+    <div style="display:grid; grid-template-columns:1fr 340px; gap:1.5rem; align-items:start;">
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+            <section style="background: #fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color: #94a3b8; margin:0 0 1rem;">Contact</h2>
+                <p style="margin: 0 0 6px;">
+                    <strong>Email: </strong>
+                    <a href="mailto:{{ profile.user.email }}">{{ profile.user.email|default:"-" }}</a>
+                </p>
+                {% if phone %}
+                <p style="margin:0;">
+                    <strong>Phone: </strong> {{ phone }}
+                </p>
+                {% endif %}
+            </section>
+
+            {# Skills #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Skills</h2>
+
+                {% if user_skills %}
+                    {% if posting.required_skills %}
+                        <p style="font-size:0.8rem; color:#64748b; margin:0 0 0.75rem;">
+                            Shaded skills match this role's requirements.
+                        </p>
+                        {% for skill in user_skills %}
+                            {% if skill in matched_skills %}
+                                <span style="display:inline-block; background:#dcfce7; color:#166534;
+                                            border:1px solid #bbf7d0;
+                                            padding:3px 10px; border-radius:99px;
+                                            font-size:0.82rem; margin:3px 3px 0 0;">{{ skill }}</span>
+                            {% else %}
+                                <span style="display:inline-block; background:#f1f5f9; color:#334155;
+                                            padding:3px 10px; border-radius:99px;
+                                            font-size:0.82rem; margin:3px 3px 0 0;">{{ skill }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        {% for skill in user_skills %}
+                            <span style="display:inline-block; background:#dbeafe; color:#1e40af;
+                                        padding:3px 10px; border-radius:99px;
+                                        font-size:0.82rem; margin:3px 3px 0 0;">{{ skill }}</span>
+                        {% endfor %}
+                    {% endif %}
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">No skills listed.</p>
+                {% endif %}
+            </section>
+
+            {# Work Experience #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Work Experience</h2>
+                {% if profile.experience %}
+                    <div style="line-height:1.65; white-space:pre-wrap; color:#334155;">{{ profile.experience }}</div>
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">Not provided.</p>
+                {% endif %}
+            </section>
+
+            {# Education #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Education</h2>
+                {% if profile.education %}
+                    <div style="line-height:1.65; white-space:pre-wrap; color:#334155;">{{ profile.education }}</div>
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">Not provided.</p>
+                {% endif %}
+            </section>
+
+            {# Portfolio / Profile Links #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Links</h2>
+                {% if links %}
+                    <ul style="list-style:none; padding:0; margin:0; display:flex;
+                               flex-direction:column; gap:6px;">
+                        {% for link in links %}
+                        <li>
+                            {% if link.href %}
+                                <a href="{{ link.href }}" target="_blank" rel="noopener noreferrer"
+                                   style="font-size:0.9rem;">
+                                    {{ link.text }}
+                                </a>
+                            {% else %}
+                                <span style="font-size:0.9rem; color:#5c6670;">{{ link.text }}</span>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">No links provided.</p>
+                {% endif %}
+            </section>
+
+            {# Resume #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Resume</h2>
+                {% if has_resume %}
+                    <a href="{% url 'applications:applicant_resume' application.pk %}"
+                       target="_blank"
+                       class="button"
+                       style="font-size:0.85rem; padding:6px 14px; margin-bottom:1rem;
+                              display:inline-block;">
+                        Open PDF
+                    </a>
+                    <div style="border:1px solid #e2e8f0; border-radius:6px; overflow:hidden;
+                                margin-top:1rem;">
+                        <iframe
+                            src="{% url 'applications:applicant_resume' application.pk %}"
+                            style="width:100%; height:620px; border:0;"
+                            title="Resume of {{ profile.user.get_full_name|default:profile.user.username }}"
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">No resume uploaded.</p>
+                {% endif %}
+            </section>
+
+            {# Tailored Application Note #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 1rem;">Application Note</h2>
+                {% if application.tailored_note %}
+                    <blockquote style="margin:0; padding:1rem 1.25rem;
+                                       background:#f8fafc; border-left:3px solid #245f83;
+                                       border-radius:0 6px 6px 0;
+                                       color:#334155; line-height:1.65;
+                                       font-style:italic; white-space:pre-wrap;">{{ application.tailored_note }}</blockquote>
+                {% else %}
+                    <p style="margin:0; color:#94a3b8;">No note included with this application.</p>
+                {% endif %}
+            </section>
+
+        </div>{# /left column #}
+
+        {# RIGHT COLUMN - Role Context #}
+        <div style="display:flex; flex-direction:column; gap:1.25rem; position:sticky; top:1.5rem;">
+
+            {# Role header #}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 0.75rem;">Role</h2>
+                <p style="margin:0 0 4px; font-weight:600; font-size:1rem; color:#252b33;">
+                    {{ posting.title }}
+                </p>
+                {% if posting.company_name %}
+                    <p style="margin:0 0 8px; color:#5c6670;">{{ posting.company_name }}</p>
+                {% endif %}
+                <p style="margin:0; font-size:0.85rem; color:#64748b;">
+                    {{ posting.get_employment_type_display }}
+                    · {% if posting.is_remote %}Remote{% else %}On-site{% endif %}
+                    {% if posting.visa_sponsorship %} · Visa sponsorship{% endif %}
+                </p>
+                {% if posting.salary_min or posting.salary_max %}
+                <p style="margin:6px 0 0; font-size:0.85rem; color:#64748b;">
+                    <strong>Salary:</strong>
+                    {{ posting.salary_min|default:"" }}
+                    {% if posting.salary_min and posting.salary_max %} – {% endif %}
+                    {{ posting.salary_max|default:"" }}
+                </p>
+                {% endif %}
+                {% if posting.employment_period %}
+                <p style="margin:6px 0 0; font-size:0.85rem; color:#64748b;">
+                    <strong>Period:</strong> {{ posting.employment_period }}
+                </p>
+                {% endif %}
+                {% if posting.application_deadline %}
+                <p style="margin:6px 0 0; font-size:0.85rem; color:#64748b;">
+                    <strong>Deadline:</strong> {{ posting.application_deadline }}
+                </p>
+                {% endif %}
+                <p style="margin:8px 0 0;">
+                    <a href="{{ posting.get_absolute_url }}" style="font-size:0.82rem;">
+                        View full posting ↗
+                    </a>
+                </p>
+            </section>
+
+            {# Skill match summary #}
+            {% if posting.required_skills %}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 0.75rem;">Required Skills</h2>
+
+                {# Summary bar #}
+                {% with total=posting.required_skills|length matched_count=matched_skills|length %}
+                    {% if total %}
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:1rem;">
+                        <div style="flex:1; height:6px; border-radius:99px; background:#e2e8f0; overflow:hidden;">
+                            <div style="height:100%; border-radius:99px; background:#22c55e;
+                                        width: {{ match_percentage|default:0 }}%;"></div>
+                        </div>
+                        <span style="font-size:0.8rem; color:#5c6670; white-space:nowrap;">
+                            {{ match_percentage|default:0 }}% match
+                        </span>
+                    </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% if matched_skills %}
+                <p style="font-size:0.78rem; font-weight:600; color:#166534;
+                           text-transform:uppercase; letter-spacing:.06em; margin:0 0 5px;">
+                    Has
+                </p>
+                <p style="margin:0 0 0.75rem;">
+                    {% for skill in matched_skills %}
+                        <span style="display:inline-block; background:#dcfce7; color:#166534;
+                                     border:1px solid #bbf7d0;
+                                     padding:2px 9px; border-radius:99px;
+                                     font-size:0.8rem; margin:2px 2px 0 0;">{{ skill }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if missing_skills %}
+                <p style="font-size:0.78rem; font-weight:600; color:#b91c1c;
+                           text-transform:uppercase; letter-spacing:.06em; margin:0 0 5px;">
+                    Missing
+                </p>
+                <p style="margin:0;">
+                    {% for skill in missing_skills %}
+                        <span style="display:inline-block; background:#fef2f2; color:#b91c1c;
+                                     border:1px solid #fecaca;
+                                     padding:2px 9px; border-radius:99px;
+                                     font-size:0.8rem; margin:2px 2px 0 0;">{{ skill }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if not matched_skills and not missing_skills %}
+                    <p style="margin:0; color:#94a3b8; font-size:0.875rem;">
+                        Candidate has no skills listed to compare.
+                    </p>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            {# Qualifications #}
+            {% if posting.qualifications %}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 0.75rem;">Qualifications</h2>
+                <div style="font-size:0.875rem; line-height:1.65;
+                            color:#334155; white-space:pre-wrap;">{{ posting.qualifications }}</div>
+            </section>
+            {% endif %}
+
+            {# Role description (collapsed excerpt) #}
+            {% if posting.description %}
+            <section style="background:#fff; border:1px solid #e2e8f0;
+                            border-radius:10px; padding:1.5rem;">
+                <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
+                            color:#94a3b8; margin:0 0 0.75rem;">Role Description</h2>
+                <div style="font-size:0.875rem; line-height:1.65; color:#5c6670;">
+                    {{ posting.description|truncatewords:60 }}
+                    {% if posting.description|wordcount > 60 %}
+                        <a href="{{ posting.get_absolute_url }}" style="display:block; margin-top:4px;">
+                            Read full description ↗
+                        </a>
+                    {% endif %}
+                </div>
+            </section>
+            {% endif %}
+
+        </div>{# /right column #}
+
+    </div>{# /grid #}
+</div>
+{% endblock %}
