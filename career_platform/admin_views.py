@@ -10,8 +10,7 @@ from django.views.decorators.http import require_POST
 from applications.models import Application
 from jobs.models import JobPosting
 
-# The three role groups. "Admin" is represented by Django's is_staff flag rather
-# than a group, so it is handled separately in the role-change logic below.
+
 ROLE_GROUPS = ["Job Seeker", "Recruiter"]
 
 
@@ -19,7 +18,6 @@ def _is_admin(user):
     return user.is_authenticated and user.is_staff
 
 
-# Reusable decorator for every admin view: must be logged in AND staff.
 admin_required = user_passes_test(_is_admin)
 
 
@@ -42,7 +40,7 @@ def dashboard(request):
     return render(request, "administration/dashboard.html", context)
 
 
-# --- Story 21: manage users and roles ---------------------------------------
+#Story 21
 
 @login_required
 @admin_required
@@ -67,7 +65,6 @@ def user_set_role(request, user_id):
         messages.error(request, "Unknown role selected.")
         return redirect("admin_users")
 
-    # Clear existing role groups, then apply the new role.
     target.groups.clear()
     if new_role == "Admin":
         target.is_staff = True
@@ -96,8 +93,7 @@ def user_toggle_active(request, user_id):
     return redirect("admin_users")
 
 
-# --- Story 22: moderate or remove job posts ---------------------------------
-
+#Story 22
 @login_required
 @admin_required
 def jobs_list(request):
@@ -127,8 +123,7 @@ def job_delete(request, job_id):
     return redirect("admin_jobs")
 
 
-# --- Story 23: export data (CSV) --------------------------------------------
-
+#Story 23
 def _csv_response(filename):
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
