@@ -59,6 +59,8 @@ class JobPosting(models.Model):
 
     application_deadline = models.DateField(null=True, blank=True)
 
+    employment_period = models.CharField(max_length=100, blank=True)
+
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

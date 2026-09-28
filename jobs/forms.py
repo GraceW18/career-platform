@@ -10,6 +10,7 @@ SHARED_FIELDS = [
     "qualifications",
     "required_skills",
     "employment_type",
+    "employment_period",
     "is_remote",
     "visa_sponsorship",
     "salary_min",
