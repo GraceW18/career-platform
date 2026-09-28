@@ -231,3 +231,67 @@ class AdminStoriesTestCase(TestCase):
         resp = self.client.get(reverse("admin_export_users"))
         self.assertEqual(resp.status_code, 302)
         self.assertIn("/login/", resp.url)
+
+
+class CandidateSearchTestCase(TestCase):
+    def setUp(self):
+        self.recruiter = User.objects.create_user(
+            username="search-recruiter", password="pass12345"
+        )
+        RecruiterProfile.objects.create(
+            user=self.recruiter, company_name="Search Co"
+        )
+        self.atlanta = User.objects.create_user(
+            username="search-atlanta", first_name="Atlanta", last_name="Candidate"
+        )
+        JobSeekerProfile.objects.create(
+            user=self.atlanta,
+            skills=["Python", "Django"],
+            location="Atlanta",
+            projects="Career platform API",
+        )
+        self.austin = User.objects.create_user(
+            username="search-austin", first_name="Austin", last_name="Candidate"
+        )
+        JobSeekerProfile.objects.create(
+            user=self.austin,
+            skills=["Figma"],
+            location="Austin",
+            projects="Mobile app prototype",
+        )
+        self.private = User.objects.create_user(
+            username="search-private", first_name="Private", last_name="Candidate"
+        )
+        JobSeekerProfile.objects.create(
+            user=self.private,
+            skills=["Python"],
+            location="Atlanta",
+            privacy_level=JobSeekerProfile.PrivacyLevel.PRIVATE,
+        )
+
+    def login_recruiter(self):
+        self.client.login(username="search-recruiter", password="pass12345")
+
+    def test_recruiter_can_filter_by_skills_location_and_projects(self):
+        self.login_recruiter()
+        response = self.client.get(
+            reverse("candidates_page"),
+            {"skills": "python", "location": "atlanta", "projects": "API"},
+        )
+        self.assertContains(response, "Atlanta Candidate")
+        self.assertNotContains(response, "Austin Candidate")
+        self.assertNotContains(response, "Private Candidate")
+
+    def test_private_profiles_are_not_listed(self):
+        self.login_recruiter()
+        response = self.client.get(reverse("candidates_page"))
+        self.assertContains(response, "Atlanta Candidate")
+        self.assertContains(response, "Austin Candidate")
+        self.assertNotContains(response, "Private Candidate")
+
+    def test_search_shows_empty_state(self):
+        self.login_recruiter()
+        response = self.client.get(
+            reverse("candidates_page"), {"skills": "nonexistent"}
+        )
+        self.assertContains(response, "No matching candidates")

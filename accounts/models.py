@@ -4,10 +4,16 @@ from django.db import models
 
 
 class JobSeekerProfile(models.Model):
+    """Model for the job seeker's profile.
     class PrivacyLevel(models.TextChoices):
         PUBLIC = "public", "Public"
         CONNECTIONS = "connections", "Connections only"
         PRIVATE = "private", "Private"
+        """
+    
+    class PrivacyLevel(models.TextChoices):
+        PUBLIC = "public", "Public: any recuriter can find my profile"
+        PRIVATE = "private", "Private: only recruiters I apply to can see it."
 
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -26,7 +32,9 @@ class JobSeekerProfile(models.Model):
         max_length=20,
         choices=PrivacyLevel.choices,
         default=PrivacyLevel.PUBLIC,
+        help_text = "Controls whether recruiters can find you in the Candidates directory.",
     )
+    
     location = models.CharField(max_length=255, blank=True)
     projects = models.TextField(blank=True, help_text="List your projects and separate them by commas.")
 

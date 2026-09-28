@@ -83,7 +83,25 @@ def candidates_page(request):
     candidates = JobSeekerProfile.objects.filter(
         privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC
     ).select_related('user').order_by('user__first_name', 'user__last_name')
-    return render(request, 'candidates.html', {'candidates': candidates})
+
+    skills = request.GET.get('skills', '').strip()
+    location = request.GET.get('location', '').strip()
+    projects = request.GET.get('projects', '').strip()
+
+    if skills:
+        candidates = candidates.filter(skills__icontains=skills)
+    if location:
+        candidates = candidates.filter(location__icontains=location)
+    if projects:
+        candidates = candidates.filter(projects__icontains=projects)
+    
+    return render(request, 'candidates.html', {
+        'candidates': candidates,
+        'skills_query': skills,
+        'location_query': location,
+        'projects_query': projects,
+        'search_performed': bool(skills or location or projects),
+    })
 
 def applications_page(request):
     applications = Application.objects.none()

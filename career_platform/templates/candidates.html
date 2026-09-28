@@ -5,8 +5,25 @@
 {% block content %}
     <section class="page-intro">
         <h1>Candidates</h1>
-        <p>Browse public profiles from job seekers.</p>
+        <p>Search public profiles by skills, location, or projects.</p>
     </section>
+
+    <form method="get" action="{% url 'candidates_page' %}" aria-label="Search candidates">
+        <label>
+            Skills
+            <input type="search" name="skills" value="{{ skills_query }}" placeholder="e.g. Python">
+        </label>
+        <label>
+            Location
+            <input type="search" name="location" value="{{ location_query }}" placeholder="e.g. Atlanta">
+        </label>
+        <label>
+            Projects
+            <input type="search" name="projects" value="{{ projects_query }}" placeholder="e.g. mobile app">
+        </label>
+        <button type="submit">Search</button>
+        <a href="{% url 'candidates_page' %}">Reset</a>
+    </form>
 
     <section class="listing candidate-grid" aria-label="Candidate profiles">
         {% for candidate in candidates %}
@@ -20,8 +37,13 @@
             </article>
         {% empty %}
             <div class="empty-state empty-state-wide">
-                <h2>No public profiles yet</h2>
-                <p>Public job seeker profiles will appear here.</p>
+                {% if search_performed %}
+                    <h2>No matching candidates</h2>
+                    <p>No public candidates matched your search criteria.</p>
+                {% else %}
+                    <h2>No public profiles yet</h2>
+                    <p>Public job seeker profiles will appear here.</p>
+                {% endif %}
             </div>
         {% endfor %}
     </section>
