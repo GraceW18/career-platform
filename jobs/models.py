@@ -32,6 +32,7 @@ class JobPosting(models.Model):
 
     title = models.CharField(max_length=255)
     company_name = models.CharField(max_length=255, blank=True)
+    location = models.CharField(max_length=255, blank=True, help_text="City, state or region, e.g. Atlanta, GA")
     description = models.TextField(blank=True)
 
     qualifications = models.TextField(

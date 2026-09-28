@@ -13,6 +13,7 @@
 {% endif %}
 <h1>{{ object.title }}</h1>
 <p><strong>Status:</strong> {{ object.get_status_display }}</p>
+<p><strong>Location:</strong> {{ object.location|default:"Not listed" }}</p>
 <p><strong>Company:</strong> {{ object.company_name }}</p>
 <p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
 <p>{% if object.is_remote %}Remote{% else %}On-site{% endif %}</p>

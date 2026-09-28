@@ -5,7 +5,8 @@ NOTE_MAX_LENGTH = 1000
 
 SHARED_FIELDS = [
     "title",
-    "company_name", 
+    "company_name",
+    "location",
     "description", 
     "qualifications",
     "required_skills",
@@ -43,6 +44,11 @@ class JobPostingCreateForm(forms.ModelForm):
         model = JobPosting
         fields = SHARED_FIELDS
         widgets = SHARED_WIDGETS
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and isinstance(self.instance.required_skills, list):
+            self.initial['required_skills'] = ', '.join(skill for skill in self.instance.required_skills if isinstance(skill, str))
 
     def clean_required_skills(self):
         # converts inputs into combined list
