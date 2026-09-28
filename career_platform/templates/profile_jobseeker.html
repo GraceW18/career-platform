@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Career Platform{% endblock %}</Platform>
+
+{% block content %}
+{% if not profile.is_profile_complete %}
+    <div style="background:#fef9c3; border:1px solid #fde047;
+                border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
+        <strong>Your profile is incomplete.</strong>
+        Still needed: {{ profile.missing_profile_fields|join:", " }}.
+        You won't be able to apply to jobs until these are filled in.
+    </div>
+{% endif %}
+<div style="max-width:600px; margin:0 auto;">
+    <h1>My Profile</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">Job Seeker Account</p>
+    <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
+        <p><strong>Username: </strong> {{ profile.user.username }}</p>
+        <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
+    </section>
+    <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Profile Details</h2>
+        <p>
+            <strong>Headline:</strong>
+            {% if profile.headline %}
+                {{ profile.headline }}
+            {% else %}
+                <span style="color:#94a3b8;">Not Set Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Skills:</strong>
+            {% if profile.skills %}
+                {% for skill in profile.skills %}
+                    <span style="display:inline-block; background:#dbeafe; color:#1e40af;
+                                 padding:0.2rem 0.6rem; border-radius:99px; font-size:0.8rem;
+                                 margin:0.15rem;">{{ skill }}</span>
+                {% endfor %}
+            {% else %}
+                <span style="color:#94a3b8;">None Added Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Education:</strong>
+            {% if profile.education %}
+                {{ profile.education|linebreaksbr }}
+            {% else %}
+                <span style="color:#94a3b8;">Not Set Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Experience:</strong>
+            {% if profile.experience %}
+                {{ profile.experience|linebreaksbr }}
+            {% else %}
+                <span style="color:#94a3b8;">Not Set Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Links:</strong>
+            {% if profile.links %}
+                <br>
+                {% for link in profile.links.splitlines %}
+                    {% if link|slice:":4" == "http" %}
+                        <a href="{{ link }}" target="_blank" rel="noopener">{{ link }}</a><br>
+                    {% else %}
+                        {{ link }}<br>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <span style="color:#94a3b8;">None Added Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Resume:</strong>
+            {% if profile.resume %}
+                <a href="{{ profile.resume.url }}" target="_blank" rel="noopener">View PDF</a>
+            {% else %}
+                <span style="color:#94a3b8;">Not Uploaded Yet</span>
+            {% endif %}
+        </p>
+        {# Privacy level #}
+        <p>
+            <strong>Profile Visibility:</strong>
+            {{ profile.get_privacy_level_display }}
+        </p>
+    </section>
+    <a class="button" href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@
     <h1>Create An Account</h1>
     {% if form.non_field_errors %}
         {% for error in form.non_field_errors %}
-            <p style="color:red;">{{ error }}</p>
+            <p class="form-error">{{ error }}</p>
         {% endfor %}
     {% endif %}
 
@@ -17,34 +17,34 @@
         <label for="{{ form.username.id_for_label }}">Username</label>
         {{ form.username }}
         {% if form.username.errors %}
-            <p style="color:red;">{{ form.username.errors.0 }}</p>
+            <p class="form-error">{{ form.username.errors.0 }}</p>
         {% endif %}
         <label for="{{ form.email.id_for_label }}">Email</label>
         {{ form.email }}
         {% if form.email.errors %}
-            <p style="color:red;">{{ form.email.errors.0 }}</p>
+            <p class="form-error">{{ form.email.errors.0 }}</p>
         {% endif %}
         <label for="{{ form.password1.id_for_label }}">Password</label>
         {{ form.password1 }}
         {% if form.password1.errors %}
-            <p style="color:red;">{{ form.password1.errors.0 }}</p>
+            <p class="form-error">{{ form.password1.errors.0 }}</p>
         {% endif %}
         <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
         {{ form.password2 }}
         {% if form.password2.errors %}
-            <p style="color:red;">{{ form.password2.errors.0 }}</p>
+            <p class="form-error">{{ form.password2.errors.0 }}</p>
         {% endif %}
 
         {# Role Picker #}
-        <fieldset style="border:none; padding:0; margin: 1rem 0;">
+        <fieldset class="role-fieldset">
             <legend><strong>{{ form.role.label }}</strong></legend>
             {% for radio in form.role %}
-                <label style="display:block; margin: 0.3rem 0; cursor:pointer;">
+                <label class="role-option">
                     {{ radio.tag }} {{ radio.choice_label }}
                 </label>
                 {% endfor %}
                 {% if form.role.errors %}
-                    <p style="color:red;">{{ form.role.errors.0 }}</p>
+                    <p class="form-error">{{ form.role.errors.0 }}</p>
                 {% endif %}
         </fieldset>
 
@@ -53,12 +53,12 @@
             <label for="{{ form.company_name.id_for_label }}">Company Name</label>
             {{ form.company_name }}
             {% if form.company_name.errors %}
-                <p style="color:red;">{{ form.company_name.errors.0 }}</p>
+                <p class="form-error">{{ form.company_name.errors.0 }}</p>
             {% endif %}
         </div>
-        <button class="button" type="submit" style="margin-top:1rem;">Create Account</button>
+        <button class="button" type="submit">Create Account</button>
     </form>
-    <p style="margin-top:1rem;">Already have an account? <a href="{% url 'login' %}">Sign In</a></p>
+    <p class="account-switch">Already have an account? <a href="{% url 'login' %}">Sign In</a></p>
 </section>
 
 <script>

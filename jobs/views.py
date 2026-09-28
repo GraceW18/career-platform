@@ -1,10 +1,13 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView,ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from applications.models import Application
 
-from .forms import JobPostingForm
+from .forms import JobPostingCreateForm, JobPostingEditForm
 from .models import JobPosting
 
 class RecruiterRequiredMixin(LoginRequiredMixin):
@@ -23,7 +26,7 @@ class JobPostingCreateView(RecruiterRequiredMixin, CreateView):
     # Story 11: "Create and publish a job role"
 
     model = JobPosting
-    form_class = JobPostingForm
+    form_class = JobPostingCreateForm
     template_name = "jobs/jobposting_form.html"
 
     def form_valid(self, form):
@@ -51,7 +54,7 @@ class JobPostingUpdateView(RecruiterRequiredMixin, UpdateView):
     # Story 11: "Edit an existing job role", looks up existing object + pre-fills form w/ current values
 
     model = JobPosting
-    form_class = JobPostingForm
+    form_class = JobPostingEditForm
     template_name = "jobs/jobposting_form.html"
 
     def get_queryset(self):
@@ -64,13 +67,12 @@ class JobPostingUpdateView(RecruiterRequiredMixin, UpdateView):
         return response
 
     def get_success_url(self):
-        return reverse_lazy("jobs:detail", kwargs={"pk": getattr(self, "object").pk}) # deays looking up a URL until code is run
+        return reverse_lazy("jobs:detail", kwargs={"pk": getattr(self, "object").pk}) # delays looking up a URL until code is run
 
 class JobPostingDetailView(DetailView):
     """
     public-facing "view one job posting" page
     """
-
     model = JobPosting
     def get_queryset(self):
         qs = JobPosting.objects.all()
@@ -84,6 +86,31 @@ class JobPostingDetailView(DetailView):
         # need to ask team: should search results still show Closed postings as "no longer accepting applications" instead of 404
         return qs.filter(status=JobPosting.Status.OPEN)
 
+    def get_context_data(self, **kwargs):
+        """
+        Story 3: passes flags to the template so the Apply button area can
+        apply the correct state for each visitor type.
+        """
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        posting = context["object"]
+
+        if user.is_authenticated and hasattr(user, "job_seeker_profile"):
+            job_seeker = getattr(user, "job_seeker_profile")
+            context["is_job_seeker"] = True
+            context["profile_complete"] = job_seeker.is_profile_complete
+            context["missing_fields"] = job_seeker.missing_profile_fields
+
+            # tells template whether or not job seeker has already applied (changes name of apply button)
+            context["has_applied"] = posting.applications.filter(
+                job_seeker=job_seeker
+            ).exists()
+        else:
+            context["is_job_seeker"] = False
+            context["profile_complete"] = False
+            context["has_applied"] = False
+        return context
+            
 class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
     """
     "My Postings": a recruiter's personal dashboard of the created postings
@@ -98,4 +125,37 @@ class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
         return JobPosting.objects.filter(recruiter=recruiter)
 
 
+@login_required
+def posting_applications(request, pk):
+    recruiter = getattr(request.user, "recruiter_profile", None)
+    if recruiter is None:
+        return redirect("home")
 
+    posting = get_object_or_404(JobPosting, pk=pk, recruiter=recruiter)
+    if request.method == "POST":
+        try:
+            application_id = int(request.POST.get("application_id", ""))
+        except (TypeError, ValueError):
+            messages.error(request, "Application not found.")
+            return redirect("jobs:posting_applications", pk=posting.pk)
+        application = get_object_or_404(
+            Application, pk=application_id, job_posting=posting
+        )
+        status = request.POST.get("status")
+        valid_statuses = dict(Application.Status.choices)
+        if status in valid_statuses:
+            application.status = status
+            application.save(update_fields=["status"])
+            messages.success(request, "Application status updated.")
+        else:
+            messages.error(request, "Choose a valid application status.")
+        return redirect("jobs:posting_applications", pk=posting.pk)
+
+    applications = posting.applications.select_related("job_seeker__user").order_by("-created_at")
+    return render(request, "jobs/posting_applications.html", {
+        "posting": posting,
+        "applications": applications,
+        "status_choices": Application.Status.choices,
+    })
+        
+    

@@ -1,6 +1,8 @@
 # career-platform: Project 2 of CS 2340
 A web app connecting early-career job seekers with recruiters through professional profiles, job listings, application tracking, and map-based opportunity discovery.
 
+https://gwg.pythonanywhere.com/
+
 ## Context:
 Early-career job seekers often face challenges finding roles that match their skills, interests, and location preferences. At the same time, recruiters struggle to identify and evaluate applicants who are a good fit for their openings, especially when managing large pools of candidates.
 

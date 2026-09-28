@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Application Submitted | Career Platform {% endblock %}
+
+{% block content %}
+<div style="max-width:560px; margin:4rem auto; text-align:center;">
+    <div style="font-size:3rem; margin-bottom:1rem;">✓</div>
+    <h1 style="margin-bottom:0.5rem;">Application Submitted!</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">
+        Your Application to <strong>{{ application.job_posting.title }}</strong>
+        at <strong>{{ application.job_posting.company_name }}</strong> was recieved on
+        <strong>{{ application.created_at|date:"F j, Y" }}</strong> at {{ application.created_at|time:"g:i A" }} UTC.
+    </p>
+
+    {% if application.tailored_note %}
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
+                    padding:1.25rem; text-align:left; margin-bottom:2rem;">
+            <p style="font-size:0.85rem; color:#64748b; margin-bottom:0.5rem;">
+                Your note to the recruiter
+            </p>
+            <p style="margin:0;">{{ application.tailored_note }}</p>
+        </div>
+    {% endif %}
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a class="button" href="{% url 'applications_page' %}">
+            View My Applications
+        </a>
+        <a href="{% url 'jobs_page' %}"
+           style="padding:0.65rem 1.5rem; color:#64748b; text-decoration:none;">
+            Browse More Jobs
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,7 +1,32 @@
 from django import forms
 from .models import JobPosting
 
-class JobPostingForm(forms.ModelForm):
+NOTE_MAX_LENGTH = 1000
+
+SHARED_FIELDS = [
+    "title",
+    "company_name", 
+    "description", 
+    "qualifications",
+    "required_skills",
+    "employment_type",
+    "employment_period",
+    "is_remote",
+    "visa_sponsorship",
+    "salary_min",
+    "salary_max",
+    "latitude", 
+    "longitude",
+    "application_deadline",
+]
+
+SHARED_WIDGETS = {
+    "application_deadline": forms.DateInput(attrs={"type": "date"}),
+    "description": forms.Textarea(attrs={"rows": 5}),
+    "qualifications": forms.Textarea(attrs={"rows": 4}),
+}
+
+class JobPostingCreateForm(forms.ModelForm):
     """
     Handles inputs + validation for creating/editing a JobPosting
 
@@ -16,27 +41,8 @@ class JobPostingForm(forms.ModelForm):
 
     class Meta:
         model = JobPosting
-        fields = [
-            "title",
-            "company_name", 
-            "description", 
-            "qualifications",
-            "required_skills",
-            "employment_type",
-            "is_remote",
-            "visa_sponsorship",
-            "salary_min",
-            "salary_max",
-            "latitude", 
-            "longitude",
-            "application_deadline",
-        ]
-        widgets = {
-            # date picker in browser
-            "application_deadline": forms.DateInput(attrs={"type": "date"}),
-            "description": forms.Textarea(attrs={"rows": 5}),
-            "qualifications": forms.Textarea(attrs={"rows": 4}),
-        }
+        fields = SHARED_FIELDS
+        widgets = SHARED_WIDGETS
 
     def clean_required_skills(self):
         # converts inputs into combined list
@@ -57,3 +63,7 @@ class JobPostingForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+class JobPostingEditForm(JobPostingCreateForm):
+    class Meta(JobPostingCreateForm.Meta):
+        fields = SHARED_FIELDS + ["status"]

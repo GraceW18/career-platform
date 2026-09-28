@@ -14,15 +14,29 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from accounts import views as accounts_views
-from . import views
+from . import admin_views, views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
+
+    # Administrator dashboard (User Stories 21-23)
+    path('manage/', admin_views.dashboard, name='admin_dashboard'),
+    path('manage/users/', admin_views.users_list, name='admin_users'),
+    path('manage/users/<int:user_id>/role/', admin_views.user_set_role, name='admin_user_set_role'),
+    path('manage/users/<int:user_id>/toggle-active/', admin_views.user_toggle_active, name='admin_user_toggle_active'),
+    path('manage/jobs/', admin_views.jobs_list, name='admin_jobs'),
+    path('manage/jobs/<int:job_id>/close/', admin_views.job_close, name='admin_job_close'),
+    path('manage/jobs/<int:job_id>/delete/', admin_views.job_delete, name='admin_job_delete'),
+    path('manage/export/users/', admin_views.export_users, name='admin_export_users'),
+    path('manage/export/jobs/', admin_views.export_jobs, name='admin_export_jobs'),
+    path('manage/export/applications/', admin_views.export_applications, name='admin_export_applications'),
 
     # Job seeker listing
     path('jobs/', views.jobs_page, name='jobs_page'),
@@ -36,10 +50,16 @@ urlpatterns = [
     path('cart/<int:job_id>/remove/', views.remove_from_cart, name='remove_from_cart'),
     path('candidates/', views.candidates_page, name='candidates_page'),
     path('applications/', views.applications_page, name='applications_page'),
+    path('applications/', include('applications.urls')),
+
+    path('accounts/', include('accounts.urls')), # signup + profile
 
     # working Django auth
-    path('signup/', accounts_views.signup, name='signup'),
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('', include('accounts.urls')),
 ]
+
+# Serve uploaded media (e.g. resumes) during development.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

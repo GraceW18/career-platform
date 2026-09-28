@@ -17,7 +17,22 @@
                     <p>{{ job.description|default:"No description added yet."|truncatewords:35 }}</p>
                 </div>
                 <div class="job-actions">
-                    <span class="listing-tag">Open role</span>
+                    <a class="listing-tag">Open Role</a>
+                    {# Apply button state depends on auth and whether already applied #}
+                    {% if user.is_authenticated and user.job_seeker_profile %}
+                        {% if job.pk in applied_ids %}
+                            <span class="saved-label">Applied</span>
+                        {% else %}
+                            <a class="button" href="{% url 'applications:apply' job.pk %}">
+                                Apply Now
+                            </a>
+                        {% endif %}
+                    {% elif not user.is_authenticated %}
+                        <a class="button" href="{% url 'login' %}?next={% url 'applications:apply' job.pk %}">
+                            Apply Now
+                        </a>
+                    {% endif %}
+
                     {% if job.pk in cart_ids %}
                         <span class="saved-label">In cart</span>
                     {% else %}

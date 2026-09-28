@@ -45,7 +45,9 @@ a {
 
 .main-nav {
     display: flex;
+    align-items: center;
     gap: 22px;
+    margin-left: auto;
 }
 
 .main-nav a {
@@ -57,6 +59,84 @@ a {
 .main-nav a:focus-visible,
 .footer-inner a:hover {
     text-decoration: underline;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-icon {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+    color: #34434e;
+    text-decoration: none;
+}
+
+.cart-icon:hover,
+.cart-icon:focus-visible {
+    background: #f0f4f6;
+    border-color: #aebdc7;
+}
+
+.cart-icon svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.cart-icon svg circle {
+    fill: currentColor;
+    stroke: none;
+}
+
+.cart-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    place-items: center;
+    border-radius: 10px;
+    background: #245f83;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.signout-form {
+    margin: 0;
+}
+
+.signout-button {
+    padding: 8px 12px;
+    border: 1px solid #cbd5dc;
+    border-radius: 5px;
+    background: #fff;
+    color: #394a56;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.signout-button:hover,
+.signout-button:focus-visible {
+    background: #f0f4f6;
+    border-color: #9baeb9;
 }
 
 .page-content {
@@ -116,6 +196,117 @@ h1 {
     background: #194967;
 }
 
+form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+form textarea,
+form select {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #cbd2d8;
+    border-radius: 5px;
+    background: #fff;
+    color: #252b33;
+    font: inherit;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    outline: 2px solid #9bb9cb;
+    outline-offset: 1px;
+    border-color: #6b91a7;
+}
+
+form input[type="checkbox"],
+form input[type="radio"] {
+    width: auto;
+    accent-color: #245f83;
+}
+
+form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+form p {
+    margin: 0 0 16px;
+}
+
+form .helptext {
+    display: block;
+    margin-top: 5px;
+    color: #68747d;
+    font-size: 0.85rem;
+}
+
+form ul.errorlist,
+.form-error {
+    margin: 6px 0;
+    color: #a3332c;
+    font-size: 0.9rem;
+}
+
+.site-messages {
+    margin: 0 0 18px;
+    padding: 12px 16px 12px 34px;
+    border: 1px solid #c9d9c8;
+    border-radius: 5px;
+    background: #f0f6ef;
+    color: #36533b;
+}
+
+form button[type="submit"]:not(.signout-button):not(.remove-button) {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 5px;
+    background: #245f83;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+form button[type="submit"]:not(.signout-button):not(.remove-button):hover,
+form button[type="submit"]:not(.signout-button):not(.remove-button):focus-visible {
+    background: #194967;
+}
+
+.role-fieldset {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border: 1px solid #d9dee3;
+    border-radius: 5px;
+}
+
+.role-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    font-weight: 400;
+}
+
+.role-option input {
+    margin: 0;
+}
+
+.form-panel {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.form-panel > h1 {
+    margin-bottom: 22px;
+}
+
+.account-switch {
+    margin-top: 18px;
+}
+
 .section-heading {
     margin: 34px 0 16px;
 }
@@ -133,8 +324,15 @@ h1 {
 .feature-grid,
 .candidate-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+}
+
+.feature-grid {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.candidate-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .feature-card {
@@ -229,19 +427,6 @@ h1 {
     font-weight: 700;
 }
 
-.login-card input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #cbd2d8;
-    border-radius: 4px;
-    font: inherit;
-}
-
-.login-card input:focus {
-    outline: 2px solid #9bb9cb;
-    outline-offset: 1px;
-}
-
 .login-card .button {
     justify-self: start;
     margin-top: 12px;
@@ -255,6 +440,21 @@ h1 {
 .listing {
     display: grid;
     gap: 12px;
+}
+
+.status-update-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-update-form label {
+    margin: 0;
+}
+
+.status-update-form select {
+    width: auto;
+    min-width: 130px;
 }
 
 .listing-card {
@@ -292,12 +492,24 @@ h1 {
 
 .listing-tag,
 .status-pill {
+    display: inline-block;
     padding: 6px 9px;
     border-radius: 4px;
     background: #edf2f5;
     color: #3c5667;
     font-size: 0.85rem;
     white-space: nowrap;
+}
+
+a.listing-tag {
+    color: #245f83;
+    text-decoration: none;
+}
+
+a.listing-tag:hover,
+a.listing-tag:focus-visible {
+    background: #dfe9ef;
+    text-decoration: underline;
 }
 
 .candidate-card {
@@ -444,13 +656,8 @@ h1 {
         gap: 16px;
     }
 
-    .nav-link-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        font: inherit;
-        color: inherit;
-        padding: 0;
+    .header-actions {
+        margin-left: auto;
     }
 
     .feature-grid,
@@ -476,10 +683,124 @@ h1 {
         flex-wrap: wrap;
     }
 
+    .status-update-form {
+        flex-wrap: wrap;
+    }
+
     .footer-inner {
         align-items: flex-start;
         flex-direction: column;
         justify-content: center;
         padding: 14px 0;
     }
+}
+
+/* --- Administrator dashboard (User Stories 21-23) --- */
+.status-open {
+    background: #eaf3e9;
+    color: #2f6b34;
+}
+
+.status-draft {
+    background: #f6f0df;
+    color: #7a6420;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #245f83;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #5a6b76;
+}
+
+.export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0 32px;
+}
+
+.message-list {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #edf2f5;
+    color: #3c5667;
+}
+
+.message.success {
+    background: #eaf3e9;
+    color: #2f6b34;
+}
+
+.message.error {
+    background: #fbecec;
+    color: #a3352f;
+}
+
+.admin-table td {
+    vertical-align: middle;
+}
+
+.inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.action-cell {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.button-small {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #245f83;
+    color: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.button-small:hover,
+.button-small:focus-visible {
+    background: #1d4d6b;
+}
+
+.muted {
+    color: #8a969f;
+    font-size: 0.85rem;
 }

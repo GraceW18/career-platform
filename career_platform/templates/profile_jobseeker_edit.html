@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile | Career Platform{% endblock %}
+
+{% block content %}
+<div style="max-width:600px; margin:0 auto;">
+    <h1>Edit My Profile</h1>
+    <p style="color:#64748b; margin-bottom:2rem;">Job Seeker Account</p>
+
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+            <p class="form-error">{{ error }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label for="{{ form.headline.id_for_label }}">Headline</label>
+        {{ form.headline }}
+        {% if form.headline.errors %}<p class="form-error">{{ form.headline.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% if form.email.help_text %}<small style="color:#64748b;">{{ form.email.help_text }}</small>{% endif %}
+        {% if form.email.errors %}<p class="form-error">{{ form.email.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.skills.id_for_label }}">Skills</label>
+        {{ form.skills }}
+        {% if form.skills.help_text %}<small style="color:#64748b;">{{ form.skills.help_text }}</small>{% endif %}
+        {% if form.skills.errors %}<p class="form-error">{{ form.skills.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.education.id_for_label }}">Education</label>
+        {{ form.education }}
+        {% if form.education.errors %}<p class="form-error">{{ form.education.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.experience.id_for_label }}">Work Experience</label>
+        {{ form.experience }}
+        {% if form.experience.errors %}<p class="form-error">{{ form.experience.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.links.id_for_label }}">Links</label>
+        {{ form.links }}
+        {% if form.links.help_text %}<small style="color:#64748b;">{{ form.links.help_text }}</small>{% endif %}
+        {% if form.links.errors %}<p class="form-error">{{ form.links.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.resume.id_for_label }}">Resume (PDF)</label>
+        {{ form.resume }}
+        {% if form.resume.help_text %}<small style="color:#64748b;">{{ form.resume.help_text }}</small>{% endif %}
+        {% if form.resume.errors %}<p class="form-error">{{ form.resume.errors.0 }}</p>{% endif %}
+
+        <label for="{{ form.privacy_level.id_for_label }}">Profile Visibility</label>
+        {{ form.privacy_level }}
+        {% if form.privacy_level.errors %}<p class="form-error">{{ form.privacy_level.errors.0 }}</p>{% endif %}
+
+        <div style="margin-top:1.5rem;">
+            <button class="button" type="submit">Save Profile</button>
+            <a href="{% url 'accounts:profile' %}" style="margin-left:0.75rem; color:#64748b;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

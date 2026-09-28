@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Apply - {{ posting.title }} | Career Platform {% endblock %}
+
+{% block content %}
+<div style="max-width:680px; margin:0 auto;">
+    <h1>Apply To: {{ posting.title }}</h1>
+    <p style="color:#64748b;">{{ posting.company_name }}</p>
+
+    {# Job Details for convenience #}
+    <section style="background:#fff; border:1px solid #e2e8f0;
+                    border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Role Details</h2>
+        <p><strong>Employment Type:</strong> {{ object.get_employment_type_display }}</p>
+        <p><strong>Location:</strong>
+            {% if object.is_remote %}Remote{% else %}On-site{% endif %}
+        </p>
+        {% if posting.salary_min or posting.salary_max %}
+            <p><strong>Salary:</strong>
+                {{ posting.salary_min|default:"" }}
+                {% if posting.salary_min and posting.salary_max %} - {% endif %}
+                {{ posting.salary_max|default:"" }}
+            </p>       
+        {% endif %}
+        {% if posting.visa_sponsorship %}
+            <p> Visa Sponsorship Available</p>
+        {% endif %}
+
+        {% if posting.application_deadline %}
+            <p><strong>Application Deadline:</strong> {{ posting.application_deadline }}</p>
+        {% endif %}
+
+        <h3 style="font-size:0.95rem; margin:1rem 0 0 .4rem;">Description</h3>
+        <p>{{ posting.description }}</p>
+        <h3 style="font-size:0.95rem; margin:1rem 0 0.4rem;">Qualifications</h3>
+        <p>{{ posting.qualifications|default:"Not specified." }}</p>
+        {% if posting.required_skills %}
+            <h3 style="font-size:0.95rem; margin:1rem 0 0.4rem;">Required Skills</h3>
+            <p>
+                {% for skill in posting.required_skills %}
+                    <span style="display:inline-block; background:#f1f5f9; color:#334155;
+                                 padding:0.2rem 0.6rem; border-radius:99px;
+                                 font-size:0.8rem; margin:0.1rem;">{{ skill }}</span>
+                {% endfor %}
+            </p>
+        {% endif %}
+    </section>
+
+    {# Profile Review (pre-populated, read-only) #}
+    <section style="background:#f8fafc; border:1px solid #e2e8f0;
+        border-radius:10px; padding:1.5rem; margin:1.5rem 0;">
+        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">
+            Your profile details submitted with this application
+        </h2>
+        <p><strong>Name:</strong>
+            {{ job_seeker.user.get_full_name|default:job_seeker.user.username }}
+        </p>
+        <p><strong>Email:</strong> {{ job_seeker.user.email }}</p>
+        <p><strong>Skills:</strong> 
+            {% if job_seeker.skills %}
+                {% for skill in job_seeker.skills %}
+                    <span style="display:inline-block; background:#dbeafe; color:#1e40af;
+                               padding:0.15rem 0.55rem; border-radius:99px; font-size:0.8rem; margin:0.1rem;">
+                               {{ skill }}
+                    </span>
+                {% endfor %}
+            {% else %}
+                <span style="color:#94a3b8;">None Listed</span>
+            {% endif %}
+        </p>
+        <p><strong>Education:</strong>
+            {{ job_seeker.education|linebreaksbr|default:"-" }}
+        </p>
+        <p><strong>Experience:</strong>
+            {{ job_seeker.experience|linebreaksbr|default:"-" }}
+        </p>
+        <p style="margin-top:1rem; font-size:0.85rem; color:#94a3b8;">
+            This information is from your profile.
+            <a href="{% url 'accounts:profile' %}">Update Your Profile</a>
+        </p>
+    </section>
+
+    {# Tailored Note #}
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom:1.5rem;">
+            <label for="{{ form.tailored_note.id_for_label }}" style="font-weight:600;">
+                {{ form.tailored_note.label }}
+            </label>
+            <p style="color:#64748b; font-size:0.875rem; margin:0.25rem 0 0.5rem;">
+                {{ form.tailored_note.help_text }}
+            </p>
+            {{ form.tailored_note }}
+            {% if form.tailored_note.errors %}
+                <p style="color:red; font-size:0.875rem;">
+                    {{ form.tailored_note.errors.0 }}
+                </p>
+            {% endif %}
+        </div>
+        <div style="display:flex; gap:1rem; align-items:center;">
+            <button class="button" type="submit">Submit Application</button>
+            <a href="{% url 'jobs_page' %}" style="color:#64748b;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
