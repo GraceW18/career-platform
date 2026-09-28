@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 
-from .forms import SignUpForm
+from .forms import SignUpForm, JobSeekerProfileForm
 from .models import JobSeekerProfile, RecruiterProfile
 
 def _get_or_create_group(name, permission_specs):
@@ -88,3 +89,27 @@ def profile(request):
             'profile': user.job_seeker_profile,
         })
     return render(request, 'profile_none.html')
+
+
+@login_required
+def profile_edit(request):
+    """
+    Self-service create/edit of the logged-in job seeker's own profile.
+    Job seekers only; recruiters/others are sent back to their profile page.
+    """
+    user = request.user
+    if not hasattr(user, 'job_seeker_profile'):
+        messages.error(request, "Only job seekers can edit a job seeker profile.")
+        return redirect('accounts:profile')
+
+    profile = user.job_seeker_profile
+    if request.method == 'POST':
+        form = JobSeekerProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your profile has been updated.")
+            return redirect('accounts:profile')
+    else:
+        form = JobSeekerProfileForm(instance=profile)
+
+    return render(request, 'profile_jobseeker_edit.html', {'form': form})

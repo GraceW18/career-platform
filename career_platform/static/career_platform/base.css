@@ -442,6 +442,21 @@ form button[type="submit"]:not(.signout-button):not(.remove-button):focus-visibl
     gap: 12px;
 }
 
+.status-update-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-update-form label {
+    margin: 0;
+}
+
+.status-update-form select {
+    width: auto;
+    min-width: 130px;
+}
+
 .listing-card {
     display: flex;
     align-items: center;
@@ -665,6 +680,10 @@ a.listing-tag:focus-visible {
     }
 
     .job-actions {
+        flex-wrap: wrap;
+    }
+
+    .status-update-form {
         flex-wrap: wrap;
     }
 

@@ -1,8 +1,11 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, render
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from applications.models import Application
 
 from .forms import JobPostingCreateForm, JobPostingEditForm
 from .models import JobPosting
@@ -120,5 +123,39 @@ class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
     def get_queryset(self):
         recruiter = getattr(self.request.user, "recruiter_profile")
         return JobPosting.objects.filter(recruiter=recruiter)
+
+
+@login_required
+def posting_applications(request, pk):
+    recruiter = getattr(request.user, "recruiter_profile", None)
+    if recruiter is None:
+        return redirect("home")
+
+    posting = get_object_or_404(JobPosting, pk=pk, recruiter=recruiter)
+    if request.method == "POST":
+        try:
+            application_id = int(request.POST.get("application_id", ""))
+        except (TypeError, ValueError):
+            messages.error(request, "Application not found.")
+            return redirect("jobs:posting_applications", pk=posting.pk)
+        application = get_object_or_404(
+            Application, pk=application_id, job_posting=posting
+        )
+        status = request.POST.get("status")
+        valid_statuses = dict(Application.Status.choices)
+        if status in valid_statuses:
+            application.status = status
+            application.save(update_fields=["status"])
+            messages.success(request, "Application status updated.")
+        else:
+            messages.error(request, "Choose a valid application status.")
+        return redirect("jobs:posting_applications", pk=posting.pk)
+
+    applications = posting.applications.select_related("job_seeker__user").order_by("-created_at")
+    return render(request, "jobs/posting_applications.html", {
+        "posting": posting,
+        "applications": applications,
+        "status_choices": Application.Status.choices,
+    })
         
     

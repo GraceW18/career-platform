@@ -56,14 +56,35 @@
                 <span style="color:#94a3b8;">Not Set Yet</span>
             {% endif %}
         </p>
+        <p>
+            <strong>Links:</strong>
+            {% if profile.links %}
+                <br>
+                {% for link in profile.links.splitlines %}
+                    {% if link|slice:":4" == "http" %}
+                        <a href="{{ link }}" target="_blank" rel="noopener">{{ link }}</a><br>
+                    {% else %}
+                        {{ link }}<br>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <span style="color:#94a3b8;">None Added Yet</span>
+            {% endif %}
+        </p>
+        <p>
+            <strong>Resume:</strong>
+            {% if profile.resume %}
+                <a href="{{ profile.resume.url }}" target="_blank" rel="noopener">View PDF</a>
+            {% else %}
+                <span style="color:#94a3b8;">Not Uploaded Yet</span>
+            {% endif %}
+        </p>
         {# Privacy level #}
         <p>
             <strong>Profile Visibility:</strong>
             {{ profile.get_privacy_level_display }}
         </p>
     </section>
-    <p style="color:#94a3b8; font-size:0.85rem;">
-        Profile Editing will be available soon.
-    </p>
+    <a class="button" href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
 </div>
 {% endblock %}
