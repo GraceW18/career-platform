@@ -68,6 +68,45 @@ for path in ['/jobs/?location=atlanta', '/jobs/map/?location=atlanta']:
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_recruiter_maps_send_referrer_policy_and_collect_script(self):
+        result = self.run_settings(
+            {},
+            """import django; django.setup()
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.management import call_command
+from django.test import Client, override_settings
+from accounts.models import RecruiterProfile
+from jobs.models import JobPosting
+call_command('migrate', verbosity=0)
+user = User.objects.create_user(username='map-review')
+recruiter = RecruiterProfile.objects.create(user=user, company_name='Map review')
+job = JobPosting.objects.create(title='Map review', recruiter=recruiter,
+    status='open', latitude=33.77, longitude=-84.39)
+client = Client(HTTP_X_FORWARDED_PROTO='https')
+client.force_login(user)
+for path, container in [('/jobs/post/', 'location-picker'),
+                        (f'/jobs/{job.pk}/edit/', 'location-picker'),
+                        (f'/jobs/{job.pk}/', 'location-display')]:
+    response = client.get(path)
+    assert response.status_code == 200, path
+    assert response.headers['Referrer-Policy'] == 'strict-origin-when-cross-origin', path
+    html = response.content.decode()
+    assert f'id="{container}"' in html, path
+    assert '/static/career_platform/job_location.js' in html, path
+    assert html.index('leaflet.js') < html.index('job_location.js'), path
+with TemporaryDirectory() as static_root:
+    with override_settings(STATIC_ROOT=static_root):
+        call_command('collectstatic', interactive=False, verbosity=0)
+    collected = Path(static_root) / 'career_platform/job_location.js'
+    source = settings.BASE_DIR / 'career_platform/static/career_platform/job_location.js'
+    assert collected.read_bytes() == source.read_bytes()
+""",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_missing_or_unsafe_configuration_fails_closed(self):
         for values in [
             {"DJANGO_SECRET_KEY": ""},

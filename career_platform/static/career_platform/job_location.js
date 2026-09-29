@@ -1,11 +1,10 @@
 (function () {
-    const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 
     function makeMap(element, center, zoom, options) {
         const map = L.map(element, options).setView(center, zoom);
         const tiles = L.tileLayer(TILE_URL, {
-            subdomains: 'abc',
             maxZoom: 19,
             attribution: ATTRIBUTION,
         }).addTo(map);
@@ -79,4 +78,3 @@
         }
     }
 })();
-
