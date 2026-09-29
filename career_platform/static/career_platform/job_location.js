@@ -1,14 +1,22 @@
 (function () {
-    const TILE_URL = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
+    const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 
     function makeMap(element, center, zoom, options) {
         const map = L.map(element, options).setView(center, zoom);
-        L.tileLayer(TILE_URL, {
+        const tiles = L.tileLayer(TILE_URL, {
             subdomains: 'abc',
             maxZoom: 19,
             attribution: ATTRIBUTION,
         }).addTo(map);
+        tiles.on('tileerror', () => {
+            const status = element.id === 'location-picker'
+                ? document.getElementById('location-status')
+                : null;
+            if (status) {
+                status.textContent = 'Map tiles could not be loaded. You can still click the map to place a pin; check your connection and try again.';
+            }
+        });
         return map;
     }
 
@@ -45,6 +53,7 @@
                 map.removeLayer(marker);
                 marker = null;
             }
+            status.textContent = 'No pin set. Click the map to place one.';
         }
 
         map.on('click', (event) => setPin(event.latlng.lat, event.latlng.lng));
@@ -55,6 +64,8 @@
         if (Number.isFinite(lat) && Number.isFinite(lng)) {
             setPin(lat, lng);
             map.setView([lat, lng], 13);
+        } else {
+            status.textContent = 'No pin set. Click the map to place one.';
         }
     }
 
