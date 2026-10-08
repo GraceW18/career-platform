@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New message | Career Platform{% endblock %}
+{% block content %}
+<p><a href="{% url 'messaging:inbox' %}">← Messages</a></p>
+<section class="form-panel">
+    <h1>New message</h1>
+    {% if candidates %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <p><label for="candidate">Candidate</label>
+        <select id="candidate" name="candidate" required>
+            <option value="">Choose a candidate</option>
+            {% for candidate in candidates %}
+                <option value="{{ candidate.pk }}" {% if selected == candidate.pk|stringformat:"s" %}selected{% endif %}>{{ candidate.user.get_full_name|default:candidate.user.username }} ({{ candidate.user.username }})</option>
+            {% endfor %}
+        </select></p>
+        {{ form.as_p }}
+        <button type="submit">Send message</button>
+    </form>
+    {% else %}<p>No candidates available to message yet.</p>{% endif %}
+</section>
+{% endblock %}

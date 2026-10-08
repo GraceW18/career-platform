@@ -22,3 +22,9 @@ Our web application bridges this gap to help young professionals find opportunit
 Samik's KAN-4, KAN-9, and KAN-10 are integrated with the existing Django list and Leaflet map. Run `python manage.py migrate` for the new location field. See [search setup, behavior, and tests](docs/search-stories.md).
 
 For hosting, follow the [PythonAnywhere deployment guide](docs/pythonanywhere.md). Production configuration, static collection, and SQLite/MySQL options are included.
+
+## Messages
+
+The Messages tab shows an unread count on each page load. The inbox highlights conversations with unread messages and previews the latest message. Opening a conversation marks incoming messages as read; your own sent messages do not count as unread.
+
+Run `python manage.py migrate` to create the messaging tables. Recruiters can use the Messages tab's New message form or the Message link on a candidate card or applicant list. Public candidates and applicants to the recruiter's own jobs can be contacted. Candidates can read and reply from their Messages tab; conversation history is saved inside the platform. Run `python manage.py test messaging` to check messaging and participant access.

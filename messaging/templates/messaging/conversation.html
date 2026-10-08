@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Conversation | Career Platform{% endblock %}
+{% block content %}
+<p><a href="{% url 'messaging:inbox' %}">← Messages</a></p>
+<section class="page-intro"><h1>{{ contact.get_full_name|default:contact.username }}</h1></section>
+<section class="conversation-history" aria-label="Message history">
+    {% for item in thread_messages %}
+        <article class="chat-message {% if item.sender_id == user.pk %}chat-message-own{% endif %}">
+            <strong>{% if item.sender_id == user.pk %}You{% else %}{{ item.sender.get_full_name|default:item.sender.username }}{% endif %}</strong>
+            <time datetime="{{ item.sent_at|date:'c' }}">{{ item.sent_at|date:"M j, Y, g:i a" }}</time>
+            <div class="chat-body">{{ item.body|linebreaksbr }}</div>
+        </article>
+    {% endfor %}
+</section>
+<form method="post" class="form-panel message-compose">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Send message</button>
+</form>
+{% endblock %}

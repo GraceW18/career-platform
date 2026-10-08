@@ -26,6 +26,9 @@
                         <a href="{% url 'jobs_page' %}">Jobs</a>
                         <a href="{% url 'applications_page' %}">Applications</a>
                     {% endif %}
+                    {% if user.recruiter_profile or user.job_seeker_profile %}
+                        <a href="{% url 'messaging:inbox' %}" {% if request.resolver_match.namespace == 'messaging' %}aria-current="page"{% endif %}>Messages{% if unread_message_count %} <span class="unread-badge" aria-label="{{ unread_message_count }} unread messages">{{ unread_message_count }}</span>{% endif %}</a>
+                    {% endif %}
                     <a href="{% url 'accounts:profile' %}">My Profile</a>
                 {% else %}
                     <a href="{% url 'jobs_page' %}">Jobs</a>

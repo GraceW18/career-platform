@@ -827,3 +827,17 @@ a.listing-tag:focus-visible {
 .job-search .search-help { margin: 1rem 0; }
 .map-controls { flex-wrap: wrap; }
 .map-controls select { min-width: 130px; }
+
+.main-nav a[aria-current="page"] { color: #245f83; font-weight: 700; }
+.conversation-link { color: inherit; text-decoration: none; }
+.conversation-link:hover { border-color: #8baabd; }
+.conversation-link > span, .chat-message time { color: #5c6670; font-size: .85rem; }
+.conversation-history { display: grid; gap: 12px; margin-bottom: 24px; }
+.chat-message { max-width: 85%; padding: 16px; border: 1px solid #d9dee3; border-radius: 6px; background: #fff; overflow-wrap: anywhere; }
+.chat-message-own { justify-self: end; background: #edf2f5; }
+.chat-message time { display: block; margin-top: 4px; }
+.chat-body { margin-top: 12px; line-height: 1.5; }
+.message-compose { max-width: none; }
+.unread-badge { display: inline-block; padding: 3px 7px; border-radius: 12px; background: #245f83; color: #fff; font-size: .75rem; font-weight: 700; vertical-align: middle; }
+.conversation-unread { border-left: 4px solid #245f83; background: #f0f6fa; }
+.page-intro .unread-summary { margin-top: 12px; color: #245f83; font-weight: 700; }
