@@ -34,6 +34,7 @@
                 {% for skill in candidate.skill_list|slice:":5" %}
                     <li>{{ skill }}</li>
                 {% endfor %}
+                <a class="text-link" href="{% url 'messaging:new' %}?candidate={{ candidate.pk }}">Message</a>
             </article>
         {% empty %}
             <div class="empty-state empty-state-wide">

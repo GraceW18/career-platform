@@ -49,6 +49,7 @@ urlpatterns = [
     path('cart/', views.cart_page, name='cart_page'),
     path('cart/<int:job_id>/remove/', views.remove_from_cart, name='remove_from_cart'),
     path('candidates/', views.candidates_page, name='candidates_page'),
+    path('messages/', include('messaging.urls')),
     path('applications/', views.applications_page, name='applications_page'),
     path('applications/', include('applications.urls')),
 
