@@ -43,6 +43,9 @@ urlpatterns = [
     path('jobs/map/', views.jobs_map_page, name='jobs_map_page'),
     path('jobs/<int:job_id>/add-to-cart/', views.add_to_cart, name='add_to_cart'),
 
+    # Recommendations
+    path('notifications/', views.notifications_page, name='notifications_page'),
+
     # Recruiter job management (User Story 11)
     path('jobs/', include('jobs.urls')),
 

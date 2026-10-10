@@ -1,11 +1,13 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.http import QueryDict
 from accounts.models import JobSeekerProfile
 from applications.models import Application
 from jobs.models import JobPosting
 from jobs.search import JobSearchForm, search_jobs
+from jobs.recommendations import recommend_jobs
 import math
 
 def _is_recruiter(request):
@@ -116,3 +118,16 @@ def applications_page(request):
             job_seeker__user=request.user
         ).select_related('job_posting').order_by('-created_at')
     return render(request, 'applications.html', {'applications': applications})
+
+@login_required
+def notifications_page(request):
+    """
+    User Story 6: notifications page with a "Recommended Jobs" section
+    """
+    if not hasattr(request.user, 'job_seeker_profile'):
+        return redirect('home')
+    profile = request.user.job_seeker_profile
+    return render(request, 'notifications.html', {
+        'recommendations': recommend_jobs(profile),
+        'has_skills': bool(profile.skill_list),
+    })
