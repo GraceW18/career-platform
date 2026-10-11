@@ -1,12 +1,16 @@
 (function () {
     const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+    const RECRUITER_TILE_URL = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
+    const RECRUITER_ATTRIBUTION =
+        `${ATTRIBUTION} | HOT style, hosted by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>`;
 
-    function makeMap(element, center, zoom, options) {
+    function makeMap(element, center, zoom, options, tileUrl = TILE_URL, attribution = ATTRIBUTION) {
         const map = L.map(element, options).setView(center, zoom);
-        const tiles = L.tileLayer(TILE_URL, {
+    const tiles = L.tileLayer(tileUrl, {
+        subdomains: 'abc',
             maxZoom: 19,
-            attribution: ATTRIBUTION,
+            attribution,
         }).addTo(map);
         tiles.on('tileerror', () => {
             const status = element.id === 'location-picker'
@@ -25,7 +29,7 @@
         const lngInput = document.getElementById('id_longitude');
         const status = document.getElementById('location-status');
         const clearButton = document.getElementById('clear-pin');
-        const map = makeMap(picker, [39.8, -98.6], 4, {});
+        const map = makeMap(picker, [39.8, -98.6], 4, {}, RECRUITER_TILE_URL, RECRUITER_ATTRIBUTION);
         let marker = null;
 
         function setPin(lat, lng) {
