@@ -31,11 +31,17 @@
                 <div class="avatar" aria-hidden="true">{{ candidate.user.first_name|default:candidate.user.username|slice:":1"|upper }}</div>
                 <h2><a href="{% url 'candidate_profile' candidate.pk %}">{{ candidate.user.get_full_name|default:candidate.user.username }}</a></h2>
                 <p>{{ candidate.headline|default:"Job seeker" }}</p>
-                {% for skill in candidate.skill_list|slice:":5" %}
-                    <li>{{ skill }}</li>
-                {% endfor %}
-                <a class="text-link" href="{% url 'candidate_profile' candidate.pk %}">View Profile</a>
-                <a class="text-link" href="{% url 'messaging:new' %}?candidate={{ candidate.pk }}">Message</a>
+                {% if candidate.skill_list %}
+                    <ul class="skill-list"></ul>
+                        {% for skill in candidate.skill_list|slice:":5" %}
+                            <li>{{ skill }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <div class="card-actions">
+                    <a class="button" href="{% url 'candidate_profile' candidate.pk %}">View Profile</a>
+                    <a class="button button-secondary" href="{% url 'messaging:new' %}?candidate={{ candidate.pk }}">Message</a>
+                </div>
             </article>
         {% empty %}
             <div class="empty-state empty-state-wide">
