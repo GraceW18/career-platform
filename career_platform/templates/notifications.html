@@ -3,7 +3,7 @@
 {% block content %}
     <section class="page-intro">
         <h1>Notifications</h1>
-        <p>Updates and suggestions to help your job search</p>
+        <p>Updates and suggestions to help your {% if is_recruiter %}hiring process{% else %}job search{% endif %}</p>
     </section>
     {% if is_recruiter %}
         {# User Story 17 #}
@@ -17,7 +17,7 @@
                 {% for rec in group.candidates %}
                 <article class="listing-card">
                     <div>
-                        <h2>{{ rec.profile.user.get_full_name|default:rec.profile.user.username }}</h2>
+                        <h2><a href="{% url 'candidate_profile' rec.profile.pk %}">{{ rec.profile.user.get_full_name|default:rec.profile.user.username }}</a></h2>
                         <p>{{ rec.profile.headline|default:"Job Seeker" }}</p>
                         <p>
                             Matches this posting:
@@ -30,6 +30,7 @@
                     </div>
                     <div class="job-actions">
                         {# Reuses the in-platform messaging design so no personal email is exposed #}
+                        <a class="button" href="{% url 'candidate_profile' rec.profile.pk %}">View Profile</a>
                         <a class="button" href="{% url 'messaging:new' %}?candidate={{ rec.profile.pk }}">Message</a>
                     </div>
                 </article>

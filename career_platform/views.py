@@ -8,6 +8,7 @@ from applications.models import Application
 from jobs.models import JobPosting
 from jobs.search import JobSearchForm, search_jobs
 from jobs.recommendations import recommend_jobs, recommend_candidates
+from django.db.models import Q
 import math
 
 def _is_recruiter(request):
@@ -139,3 +140,22 @@ def notifications_page(request):
             'has_skills': bool(profile.skill_list),
         })
     return redirect('home')
+
+@login_required
+def candidate_profile(request, pk):
+    """
+    Recruiter-facing view of a job seeker's public profile
+    """
+    if not _is_recruiter(request):
+        return redirect('home')
+    recruiter = request.user.recruiter_profile
+    visible = JobSeekerProfile.objects.select_related('user').filter(
+        Q(privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC)
+        | Q(applications__job_posting__recruiter=recruiter),
+        user__is_active=True,
+    ).distinct()
+    profile = get_object_or_404(visible, pk=pk)
+    return render(request, 'profile_jobseeker.html', {
+        'profile': profile,
+        'viewing_candidate': True,
+    })
