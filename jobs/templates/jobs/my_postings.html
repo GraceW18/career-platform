@@ -4,20 +4,54 @@
 {% block title %}My Postings | Career Platform{% endblock %}
 
 {% block content %}
-<h1>My Job Postings</h1>
-<a href="{% url 'jobs:post' %}">+ Post a New Job</a>
-<ul>
-    {% for posting in postings %}
-    <li>
-        <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
-        (<a href="{% url 'jobs:posting_applications' posting.pk %}">Applicants ({{ posting.applications.count }})</a>)
-        (<a href="{% url 'applications:applicant_list' posting.pk %}">Review Candidates</a>)
-        <span>{{ posting.get_status_display }}</span>
-        (<a href="{% url 'jobs:edit' posting.pk %}">edit</a>)
-    </li>
-    {% empty %}
-        {# this renders only if `postings` has 0 items #}
-        <li>You haven't posted any jobs yet.</li>
-    {% endfor %}
-</ul>
+<section class="page-header">
+    <div>
+        <h1>My Job Postings</h1>
+        <p>See Who Applied and Keep Your Roles Up To Date.</p>
+    </div>
+    <a class="button" href="{% url 'jobs:post' %}">+ Post a New Job</a>
+</section>
+
+{% if postings %}
+    <ul class="posting-list" role="list">
+        {% for posting in postings %}
+            <li class="posting-card {% if posting.status == 'closed' %}posting-closed{% endif %}">
+                <div class="posting-main">
+                    <div class="posting-title">
+                        <h2><a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a></h2>
+                        <span class="status-pill status-{{ posting.status }}">{{ posting.get_status_display }}</span>
+                    </div>
+                    <p class="posting-meta">
+                        <span>{{ posting.get_employment_type_display }}</span>
+                        <span>{{ posting.location|default:"Location Not Listed" }}</span>
+                        <span>{% if posting.is_remote %}Remote{% else %}On-site{% endif %}</span>
+                        <span>Posted {{ posting.created_at|date:"M j, Y" }}</span>
+                    </p>
+                </div>
+                <div class="posting-actions">
+                    <a class="button" href="{% url 'jobs:posting_applications' posting.pk %}">Applicants ({{ posting.applicant_count }})</a>
+                    {% if posting.new_count %}
+                        <span class="unread-badge">{{ posting.new_count }} new</span>
+                    {% endif %}
+                    {% if posting.applicant_count %}
+                        <a class="button button-secondary" href="{% url 'applications:applicant_list' posting.pk %}">View Applicants</a>
+                    {% endif %}
+                    <a
+                        class="button button-secondary"
+                        href="{% url 'jobs:edit' posting.pk %}"
+                        aria-label="Edit {{ posting.title }}"
+                    >
+                        Edit
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="empty-state">
+        <h2>No Postings Yet</h2>
+        <p>Post Your First Role and Applicants Will Show Up Here</p>
+        <a class="button" href="{% url 'jobs:post' %}">Post a Job</a>
+    </div>
+{% endif %}
 {% endblock %}

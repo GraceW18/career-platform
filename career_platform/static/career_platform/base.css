@@ -880,3 +880,100 @@ a.listing-tag:focus-visible {
 .unread-badge { display: inline-block; padding: 3px 7px; border-radius: 12px; background: #245f83; color: #fff; font-size: .75rem; font-weight: 700; vertical-align: middle; }
 .conversation-unread { border-left: 4px solid #245f83; background: #f0f6fa; }
 .page-intro .unread-summary { margin-top: 12px; color: #245f83; font-weight: 700; }
+
+/* My Postings page */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    margin-bottom: 6px;
+}
+
+.page-header p {
+    margin: 0;
+    color: #5c6670;
+}
+
+.posting-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.posting-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid #d9dee3;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.posting-closed {
+    background: #fafbfb;
+}
+
+.posting-closed .posting-title a{
+    color: #5c6670;
+}
+
+.posting-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.posting-title h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.posting-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 8px 0 0;
+    color: #5c6670;
+    font-size: 0.9rem;
+}
+
+.posting-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.posting-edit {
+    padding: 8px 6px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.posting-edit:hover,
+.posting-edit:focus-visible {
+    text-decoration: underline;
+}
+
+.empty-state .button {
+    margin-top: 16px;
+}
+
+@media (max-width: 650px) {
+    .posting-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
