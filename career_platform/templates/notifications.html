@@ -5,6 +5,46 @@
         <h1>Notifications</h1>
         <p>Updates and suggestions to help your job search</p>
     </section>
+    {% if is_recruiter %}
+        {# User Story 17 #}
+        <section class="section-heading">
+            <h2>Recommended Candidates</h2>
+            <p>Public profiles that share at least one skill with your open postings.</p>
+        </section>
+        {% for group in candidate_recommendations %}
+            <h3><a href="{{ group.posting.get_absolute_url }}">{{ group.posting.title }}</a></h3>
+            <section class="listing" aria-label="Recommended candidates for {{ group.posting.title }}">
+                {% for rec in group.candidates %}
+                <article class="listing-card">
+                    <div>
+                        <h2>{{ rec.profile.user.get_full_name|default:rec.profile.user.username }}</h2>
+                        <p>{{ rec.profile.headline|default:"Job Seeker" }}</p>
+                        <p>
+                            Matches this posting:
+                            {% for skill in rec.matched_skills %}
+                                <span style="display:inline-block; background:#dcfce7; color: #166534;
+                                            border:1px solid #bbf7d0; padding:2px 9px; border-radius: 99px;
+                                            font-size:0.8rem; margin:2px 2px 0 0;">{{ skill }}</span>
+                            {% endfor %}
+                        </p>
+                    </div>
+                    <div class="job-actions">
+                        {# Reuses the in-platform messaging design so no personal email is exposed #}
+                        <a class="button" href="{% url 'messaging:new' %}?candidate={{ rec.profile.pk }}">Message</a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state"><p>No matching public candidates yet.</p></div>
+            {% endfor %}
+            </section>
+            {% empty %}
+                <div class="empty-state">
+                    <h2>No Recommendations Yet</h2>
+                    <p>Post an open job with required skills and we'll suggest matching candidates.</p>
+                    <a class="text-link" href="{% url 'jobs:post' %}">Post a Job</a>
+                </div>
+            {% endfor %}
+    {% else %}
     {# User Story 6 #}
     <section class="section-heading">
         <h2>Recommended Jobs</h2>
@@ -43,4 +83,5 @@
             </div>
             {% endfor %}
     </section>
+    {% endif %}
 {% endblock %}

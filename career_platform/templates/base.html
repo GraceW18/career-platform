@@ -22,6 +22,7 @@
                         <a href="{% url 'jobs:post' %}">Post a Job</a>
                         <a href="{% url 'jobs:my_postings' %}">My Postings</a>
                         <a href="{% url 'candidates_page' %}">Candidates</a>
+                        <a href="{% url 'notifications_page' %}" {% if request.resolver_match.url_name == 'notifications_page' %}aria-current="page"{% endif %}>Notifications</a>
                     {% else %}
                         <a href="{% url 'jobs_page' %}">Jobs</a>
                         <a href="{% url 'applications_page' %}">Applications</a>
