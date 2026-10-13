@@ -7,7 +7,8 @@ from accounts.models import JobSeekerProfile
 from applications.models import Application
 from jobs.models import JobPosting
 from jobs.search import JobSearchForm, search_jobs
-from jobs.recommendations import recommend_jobs
+from jobs.recommendations import recommend_jobs, recommend_candidates
+from django.db.models import Q
 import math
 
 def _is_recruiter(request):
@@ -123,11 +124,38 @@ def applications_page(request):
 def notifications_page(request):
     """
     User Story 6: notifications page with a "Recommended Jobs" section
+    User Story 17: "Recommended Candidates" section
     """
-    if not hasattr(request.user, 'job_seeker_profile'):
+    user = request.user
+    if hasattr(user, 'recruiter_profile'):
+        return render(request, 'notifications.html', {
+            'is_recruiter': True,
+            'candidate_recommendations': recommend_candidates(user.recruiter_profile),
+        })
+    if hasattr(user, 'job_seeker_profile'):
+        profile = request.user.job_seeker_profile
+        return render(request, 'notifications.html', {
+            'is_recruiter': False,
+            'recommendations': recommend_jobs(profile),
+            'has_skills': bool(profile.skill_list),
+        })
+    return redirect('home')
+
+@login_required
+def candidate_profile(request, pk):
+    """
+    Recruiter-facing view of a job seeker's public profile
+    """
+    if not _is_recruiter(request):
         return redirect('home')
-    profile = request.user.job_seeker_profile
-    return render(request, 'notifications.html', {
-        'recommendations': recommend_jobs(profile),
-        'has_skills': bool(profile.skill_list),
+    recruiter = request.user.recruiter_profile
+    visible = JobSeekerProfile.objects.select_related('user').filter(
+        Q(privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC)
+        | Q(applications__job_posting__recruiter=recruiter),
+        user__is_active=True,
+    ).distinct()
+    profile = get_object_or_404(visible, pk=pk)
+    return render(request, 'profile_jobseeker.html', {
+        'profile': profile,
+        'viewing_candidate': True,
     })
