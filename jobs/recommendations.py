@@ -110,9 +110,9 @@ def recommend_candidates(recruiter, per_posting=MAX_CANDIDATES_PER_POSTING):
                 candidates.append(
                     RecommendedCandidate(profile=profile, matched_skills=matched)
                 )
-            candidates.sort(key=lambda rec: -len(rec.matched_skills))
-            results.append(
-                PostingRecommendations(posting=posting, candidates=candidates[:per_posting])
-            )
-        return results
+        candidates.sort(key=lambda rec: -len(rec.matched_skills))
+        results.append(
+            PostingRecommendations(posting=posting, candidates=candidates[:per_posting])
+        )
+    return results
 
