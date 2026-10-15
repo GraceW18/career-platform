@@ -4,6 +4,8 @@ from django.http import Http404
 from django.test import TestCase, override_settings
 from django.test.client import RequestFactory
 from django.urls import reverse
+from smtplib import SMTPServerDisconnected
+from unittest.mock import patch
 
 from accounts.models import JobSeekerProfile, RecruiterProfile
 from jobs.models import JobPosting
@@ -89,6 +91,27 @@ class RecruiterEmailCandidateTests(TestCase):
 		self.assertEqual(
 			response["Location"],
 			reverse("applications:applicant_detail", args=[self.application.pk]),
+		)
+		self.assertEqual(len(mail.outbox), 0)
+
+	def test_smtp_failure_redirects_with_error_message(self):
+		self.client.force_login(self.recruiter_user)
+
+		with patch(
+			"applications.views.EmailMessage.send",
+			side_effect=SMTPServerDisconnected("Connection unexpectedly closed"),
+		):
+			response = self.client.post(
+				self.email_url,
+				{"subject": "Test", "message": "Test message"},
+				follow=True,
+			)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(
+			response,
+			"The email could not be sent because the mail service "
+			"was temporarily unavailable. Please try again.",
 		)
 		self.assertEqual(len(mail.outbox), 0)
 

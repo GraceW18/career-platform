@@ -4,6 +4,16 @@
 
 {% block content %}
 <div style="max-width:980px; margin:0 auto;">
+    {% if messages %}
+        {% for message in messages %}
+            <div style="margin-bottom:1rem; padding:.75rem 1rem; border-radius:6px;
+                        background:{% if message.tags == 'error' %}#fbecec{% else %}#eaf3e9{% endif %};
+                        color:{% if message.tags == 'error' %}#a3352f{% else %}#2f6b34{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <p style="margin-bottom:1.5rem;">
         <a href="{% url 'applications:applicant_list' posting.pk %}">
             Applicants for "{{ posting.title }}"

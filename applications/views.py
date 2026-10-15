@@ -1,6 +1,7 @@
 from functools import wraps
 from urllib.parse import urlparse
 import json
+import smtplib
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -270,13 +271,24 @@ def email_candidate(request, pk):
     if request.method == "POST":
         form = CandidateEmailForm(request.POST)
         if form.is_valid():
-            EmailMessage(
-                subject=form.cleaned_data["subject"],
-                body=form.cleaned_data["message"],
-                from_email=recruiter_email,
-                to=[candidate_email],
-                reply_to=[recruiter_email],
-            ).send(fail_silently=False)
+            try:
+                EmailMessage(
+                    subject=form.cleaned_data["subject"],
+                    body=form.cleaned_data["message"],
+                    from_email=recruiter_email,
+                    to=[candidate_email],
+                    reply_to=[recruiter_email],
+                ).send(fail_silently=False)
+            except (smtplib.SMTPException, OSError):
+                messages.error(
+                    request,
+                    "The email could not be sent because the mail service "
+                    "was temporarily unavailable. Please try again.",
+                )
+                return redirect(
+                    "applications:applicant_detail",
+                    pk=application.pk,
+                )
             messages.success(request, f"Email sent to {candidate_email}.")
             return redirect("applications:applicant_detail", pk=application.pk)
     else:
