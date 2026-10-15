@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 from applications.models import Application
+from django.db.models import Count, Q
 
 from .forms import JobPostingCreateForm, JobPostingEditForm
 from .models import JobPosting
@@ -122,7 +123,10 @@ class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
 
     def get_queryset(self):
         recruiter = getattr(self.request.user, "recruiter_profile")
-        return JobPosting.objects.filter(recruiter=recruiter)
+        return JobPosting.objects.filter(recruiter=recruiter).annotate(
+            applicant_count=Count("applications"),
+            new_count=Count("applications", filter=Q(applications__status="applied")),
+        )
 
 PIPELINE_GROUPS = {
     "incomplete": {

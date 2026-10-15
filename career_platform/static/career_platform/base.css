@@ -2,6 +2,18 @@
     box-sizing: border-box;
 }
 
+.button-secondary {
+    border: 1px solid #245f83;
+    background: #fff;
+    color: #245f83;
+}
+
+.button-secondary:hover,
+.button-secondary:focus-visible {
+    background: #edf2f5;
+    color: #194967;
+}
+
 body {
     min-height: 100vh;
     margin: 0;
@@ -778,7 +790,34 @@ a.listing-tag:focus-visible {
 }
 
 .candidate-card {
+    display: flex;
+    flex-direction: column;
     padding: 20px;
+}
+
+.candidate-card .skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.candidate-card .skill-list li {
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #f0f2f3;
+    color: #414b55;
+    font-size: 0.8rem;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
 }
 
 .avatar {

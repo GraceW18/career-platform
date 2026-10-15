@@ -22,10 +22,10 @@
     </a>
 </div>
 
-<section class="listing" aria-label="My job postings">
+<section class="listing posting-list" aria-label="My job postings">
     {% for posting in postings %}
-    <article class="listing-card posting-card posting-{{ posting.status }}">
-        <div class="posting-card-main">
+    <article class="listing-card posting-card posting-{{ posting.status }} {% if posting.status == 'closed' %}posting-closed{% endif %}">
+        <div class="posting-card-main posting-main">
             <div class="posting-card-heading">
                 <div>
                     <p class="posting-card-kicker">{{ posting.get_status_display|upper }}</p>
@@ -40,23 +40,28 @@
             <p class="posting-card-meta">
                 {{ posting.company_name|default:"Your company" }}
             </p>
-            <div class="posting-card-details">
+            <div class="posting-card-details posting-meta">
                 {% if posting.location %}
                     <span>⌖ {{ posting.location }}</span>
                 {% endif %}
                 <span>▣ {{ posting.get_employment_type_display }}</span>
+                <span>{% if posting.is_remote %}Remote{% else %}On-site{% endif %}</span>
                 {% if posting.salary_min or posting.salary_max %}
                     <span>
                         ${{ posting.salary_min|default:"—" }}{% if posting.salary_min and posting.salary_max %}–{% endif %}{{ posting.salary_max|default:"—" }}
                     </span>
                 {% endif %}
+                <span>Posted {{ posting.created_at|date:"M j, Y" }}</span>
             </div>
             <div class="posting-card-summary">
-                <strong>{{ posting.applications.count }}</strong>
-                <span>applicant{{ posting.applications.count|pluralize }}</span>
+                <strong>{{ posting.applicant_count }}</strong>
+                <span>applicant{{ posting.applicant_count|pluralize }}</span>
+                {% if posting.new_count %}
+                    <span class="unread-badge">{{ posting.new_count }} new</span>
+                {% endif %}
             </div>
         </div>
-        <div class="job-actions posting-card-actions">
+        <div class="job-actions posting-card-actions posting-actions">
             <a class="button posting-action-button" href="{% url 'applications:applicant_list' posting.pk %}">
                 Review Candidate
             </a>

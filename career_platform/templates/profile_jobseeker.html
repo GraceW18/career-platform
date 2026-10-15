@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}My Profile | Career Platform{% endblock %}</Platform>
+{% block title %}{% if viewing_candidate %}{{ profile.user.get_full_name|default:profile.user.username }}{% else %}My Profile{% endif %} | Career Platform{% endblock %}
 
 {% block content %}
-{% if not profile.is_profile_complete %}
+{% if not viewing_candidate and not profile.is_profile_complete %}
     <div style="background:#fef9c3; border:1px solid #fde047;
                 border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
         <strong>Your profile is incomplete.</strong>
@@ -11,12 +11,24 @@
     </div>
 {% endif %}
 <div style="max-width:600px; margin:0 auto;">
-    <h1>My Profile</h1>
-    <p style="color:#64748b; margin-bottom:2rem;">Job Seeker Account</p>
+    {% if viewing_candidate %}
+        <p style="margin-bottom:1rem;"><a href="{% url 'candidates_page' %}">← Candidates</a></p>
+        <h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+        <p style="color:#64748b; margin-bottom:2rem;">Job Seeker</p>
+    {% else %}
+        <h1>My Profile</h1>
+        <p style="color:#64748b; margin-bottom:2rem;">Job Seeker Account</p>
+    {% endif %}
     <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
-        <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
-        <p><strong>Username: </strong> {{ profile.user.username }}</p>
-        <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
+        {% if viewing_candidate %}
+            <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Contact</h2>
+            <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
+            <p><a class="button" href="{% url 'messaging:new' %}?candidate={{ profile.pk }}">Message Candidate</a></p>
+        {% else %}
+            <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
+            <p><strong>Username: </strong> {{ profile.user.username }}</p>
+            <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
+        {% endif %}
     </section>
     <section style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
         <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Profile Details</h2>
@@ -80,11 +92,15 @@
             {% endif %}
         </p>
         {# Privacy level #}
+        {% if not viewing_candidate %}
         <p>
             <strong>Profile Visibility:</strong>
             {{ profile.get_privacy_level_display }}
         </p>
+        {% endif %}
     </section>
-    <a class="button" href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
+    {% if not viewing_candidate %}
+        <a class="button" href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
+    {% endif %}
 </div>
 {% endblock %}

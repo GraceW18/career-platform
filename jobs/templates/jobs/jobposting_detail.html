@@ -63,7 +63,7 @@
             <a href="{% url 'accounts:profile' %}">Go To My Profile</a>
         {% endif %}
     {% elif user.is_authenticated %}
-        <p><em>Recrutiers cannot apply to job postings.</em></p>
+        <p><em>Recruiters cannot apply to job postings.</em></p>
     {% else %}
         <a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">
             Sign In To Apply

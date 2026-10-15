@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 from .models import JobPosting
+from accounts.models import JobSeekerProfile
+from applications.models import Application
 
 MAX_RECOMMENDATIONS = 10 # don't recommend > 10 because don't want to overwhelm the user
 
@@ -50,3 +52,67 @@ def recommend_jobs(profile, limit=MAX_RECOMMENDATIONS):
             recommendations.append(RecommendedJob(job=job, matched_skills=matched))
     recommendations.sort(key=lambda rec: -len(rec.matched_skills))
     return recommendations[:limit]
+
+MAX_CANDIDATES_PER_POSTING = 5
+
+@dataclass
+class RecommendedCandidate:
+    profile: JobSeekerProfile
+    matched_skills: list
+
+@dataclass
+class PostingRecommendations:
+    """
+    Candidates recommended for one posting
+    """
+    posting: JobPosting
+    candidates: list
+
+def recommend_candidates(recruiter, per_posting=MAX_CANDIDATES_PER_POSTING):
+    """
+    For each of the recruiter's open postings that lists required skills, return
+    public candidates sharing at least one skill, best match (most matched skills) first
+    """
+
+    postings = list(
+        JobPosting.objects.filter(recruiter=recruiter, status=JobPosting.Status.OPEN)
+        .order_by("-created_at", "-pk")
+    )
+    if not postings:
+        return []
+
+    profiles = [
+        (profile, {skill.casefold() for skill in profile.skill_list })
+        for profile in JobSeekerProfile.objects.filter(
+            privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC,
+            user__is_active=True,
+        )
+        .select_related("user")
+        .order_by("user__username")
+    ]
+    applied = set(
+        Application.objects.filter(job_posting__in=postings).values_list(
+            "job_posting_id", "job_seeker_id"
+        )
+    )
+    results = []
+    for posting in postings:
+        if not isinstance(posting.required_skills, list) or not any(
+            isinstance(s, str) and s.strip() for s in posting.required_skills
+        ):
+            continue
+        candidates = []
+        for profile, skills in profiles:
+            if (posting.pk, profile.pk) in applied or not skills:
+                continue
+            matched = _matched_skills(posting.required_skills, skills)
+            if matched:
+                candidates.append(
+                    RecommendedCandidate(profile=profile, matched_skills=matched)
+                )
+        candidates.sort(key=lambda rec: -len(rec.matched_skills))
+        results.append(
+            PostingRecommendations(posting=posting, candidates=candidates[:per_posting])
+        )
+    return results
+
