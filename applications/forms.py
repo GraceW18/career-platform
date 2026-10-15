@@ -3,6 +3,8 @@ from .models import Application
 
 # Character limit enforced at form layer.
 NOTE_MAX_LENGTH = 1000
+EMAIL_SUBJECT_MAX_LENGTH = 200
+EMAIL_BODY_MAX_LENGTH = 5000
 
 class ApplicationForm(forms.ModelForm):
     """
@@ -28,3 +30,20 @@ class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
         fields = ["tailored_note"]
+class CandidateEmailForm(forms.Form):
+    subject = forms.CharField(
+        required=True,
+        max_length=EMAIL_SUBJECT_MAX_LENGTH,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Email subject",
+        }),
+    )
+
+    message = forms.CharField(
+        max_length=EMAIL_BODY_MAX_LENGTH,
+        required=True,
+        widget=forms.Textarea(attrs={
+            "rows": 10,
+            "placeholder": "Write your email to the candidate here.",
+        }),
+    )

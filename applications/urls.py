@@ -16,4 +16,9 @@ urlpatterns = [
     path("<int:pk>/review/", views.applicant_detail, name="applicant_detail"),
     #resume PDF
     path("<int:pk>/resume/", views.applicant_resume, name="applicant_resume"),
+
+    #User story 16: recruiter sends email to candidate
+    path("<int:pk>/email/", views.email_candidate, name="email_candidate"),
+
+
 ]

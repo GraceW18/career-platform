@@ -1,57 +1,82 @@
-{# "My Postings" dashboard for a logged-in recruiter #}
-
 {% extends "base.html" %}
 {% block title %}My Postings | Career Platform{% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div>
-        <h1>My Job Postings</h1>
-        <p>See Who Applied and Keep Your Roles Up To Date.</p>
+<div class="page-intro">
+    <div class="posting-dashboard-header">
+        <div>
+            <p class="posting-eyebrow">RECRUITER WORKSPACE</p>
+            <h1>My Job Postings</h1>
+        </div>
     </div>
-    <a class="button" href="{% url 'jobs:post' %}">+ Post a New Job</a>
-</section>
+</div>
 
-{% if postings %}
-    <ul class="posting-list" role="list">
-        {% for posting in postings %}
-            <li class="posting-card {% if posting.status == 'closed' %}posting-closed{% endif %}">
-                <div class="posting-main">
-                    <div class="posting-title">
-                        <h2><a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a></h2>
-                        <span class="status-pill status-{{ posting.status }}">{{ posting.get_status_display }}</span>
-                    </div>
-                    <p class="posting-meta">
-                        <span>{{ posting.get_employment_type_display }}</span>
-                        <span>{{ posting.location|default:"Location Not Listed" }}</span>
-                        <span>{% if posting.is_remote %}Remote{% else %}On-site{% endif %}</span>
-                        <span>Posted {{ posting.created_at|date:"M j, Y" }}</span>
-                    </p>
-                </div>
-                <div class="posting-actions">
-                    <a class="button" href="{% url 'jobs:posting_applications' posting.pk %}">Applicants ({{ posting.applicant_count }})</a>
-                    {% if posting.new_count %}
-                        <span class="unread-badge">{{ posting.new_count }} new</span>
-                    {% endif %}
-                    {% if posting.applicant_count %}
-                        <a class="button button-secondary" href="{% url 'applications:applicant_list' posting.pk %}">View Applicants</a>
-                    {% endif %}
-                    <a
-                        class="button button-secondary"
-                        href="{% url 'jobs:edit' posting.pk %}"
-                        aria-label="Edit {{ posting.title }}"
-                    >
-                        Edit
-                    </a>
-                </div>
-            </li>
-        {% endfor %}
-    </ul>
-{% else %}
-    <div class="empty-state">
-        <h2>No Postings Yet</h2>
-        <p>Post Your First Role and Applicants Will Show Up Here</p>
-        <a class="button" href="{% url 'jobs:post' %}">Post a Job</a>
+<div class="posting-dashboard-summary" aria-label="Posting summary">
+    <div class="posting-summary-card">
+        <span class="posting-summary-label">TOTAL POSTINGS</span>
+        <strong>{{ postings|length }}</strong>
+        <span>roles in your workspace</span>
     </div>
-{% endif %}
+    <a class="posting-summary-card posting-summary-card-action" href="{% url 'jobs:post' %}">
+        <strong>+ Post a New Job</strong>
+    </a>
+</div>
+
+<section class="listing posting-list" aria-label="My job postings">
+    {% for posting in postings %}
+    <article class="listing-card posting-card posting-{{ posting.status }} {% if posting.status == 'closed' %}posting-closed{% endif %}">
+        <div class="posting-card-main posting-main">
+            <div class="posting-card-heading">
+                <div>
+                    <p class="posting-card-kicker">{{ posting.get_status_display|upper }}</p>
+                    <h2 class="posting-card-title">
+                        <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
+                    </h2>
+                </div>
+                <span class="status-pill status-{{ posting.status }}">
+                    {{ posting.get_status_display }}
+                </span>
+            </div>
+            <p class="posting-card-meta">
+                {{ posting.company_name|default:"Your company" }}
+            </p>
+            <div class="posting-card-details posting-meta">
+                {% if posting.location %}
+                    <span>⌖ {{ posting.location }}</span>
+                {% endif %}
+                <span>▣ {{ posting.get_employment_type_display }}</span>
+                <span>{% if posting.is_remote %}Remote{% else %}On-site{% endif %}</span>
+                {% if posting.salary_min or posting.salary_max %}
+                    <span>
+                        ${{ posting.salary_min|default:"—" }}{% if posting.salary_min and posting.salary_max %}–{% endif %}{{ posting.salary_max|default:"—" }}
+                    </span>
+                {% endif %}
+                <span>Posted {{ posting.created_at|date:"M j, Y" }}</span>
+            </div>
+            <div class="posting-card-summary">
+                <strong>{{ posting.applicant_count }}</strong>
+                <span>applicant{{ posting.applicant_count|pluralize }}</span>
+                {% if posting.new_count %}
+                    <span class="unread-badge">{{ posting.new_count }} new</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="job-actions posting-card-actions posting-actions">
+            <a class="button posting-action-button" href="{% url 'applications:applicant_list' posting.pk %}">
+                Review Candidate
+            </a>
+            <a class="button posting-action-button" href="{% url 'jobs:posting_applications' posting.pk %}">
+                Update Status
+            </a>
+            <a class="button posting-action-button" href="{% url 'jobs:edit' posting.pk %}">Edit</a>
+        </div>
+    </article>
+    {% empty %}
+        <div class="empty-state posting-empty-state">
+            <h2>No job postings yet</h2>
+            <p>Create your first opening to start receiving applications.</p>
+            <a class="button" href="{% url 'jobs:post' %}">Post a New Job</a>
+        </div>
+    {% endfor %}
+</section>
 {% endblock %}

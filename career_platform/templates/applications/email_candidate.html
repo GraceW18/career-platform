@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Email Candidate | Career Platform{% endblock %}
+
+{% block content %}
+<div style="max-width:760px; margin:0 auto;">
+    <p>
+        <a href="{% url 'applications:applicant_detail' application.pk %}">
+            ← Back to candidate
+        </a>
+    </p>
+
+    <section style="
+        background:#fff;
+        border:1px solid #e2e8f0;
+        border-radius:10px;
+        padding:1.5rem;
+    ">
+        <h1>Email Candidate</h1>
+
+        <p>
+            Sending to:
+            <strong>
+                {{ candidate.user.get_full_name|default:candidate.user.username }}
+            </strong>
+            &lt;{{ candidate.user.email }}&gt;
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div style="margin-bottom:1rem;">
+                <label for="{{ form.subject.id_for_label }}">
+                    Subject
+                </label>
+                {{ form.subject }}
+                {{ form.subject.errors }}
+            </div>
+
+            <div style="margin-bottom:1rem;">
+                <label for="{{ form.message.id_for_label }}">
+                    Message
+                </label>
+                {{ form.message }}
+                {{ form.message.errors }}
+            </div>
+
+            <button type="submit" class="button">
+                Send Email
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}
