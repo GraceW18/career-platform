@@ -124,6 +124,36 @@ class RecruiterJobPostingListView(RecruiterRequiredMixin, ListView):
         recruiter = getattr(self.request.user, "recruiter_profile")
         return JobPosting.objects.filter(recruiter=recruiter)
 
+PIPELINE_GROUPS = {
+    "incomplete": {
+        "label": "Incomplete","description": "Applications that still need review.", "statuses": {Application.Status.APPLIED,},
+    "new_status": Application.Status.APPLIED,},
+
+    "in_progress": {
+        "label": "In progress",
+        "description": "Applications currently being evaluated.",
+        "statuses": {
+            Application.Status.REVIEW,
+            Application.Status.INTERVIEW,
+        },
+        "new_status": Application.Status.REVIEW,
+    },
+    "complete": {
+        "label": "Complete",
+        "description": "Applications with a finished outcome.",
+        "statuses": {
+            Application.Status.OFFER,
+            Application.Status.CLOSED,
+        },
+        "new_status": Application.Status.CLOSED,
+    },
+}
+
+PIPELINE_STATUS_VALUES = {
+    "incomplete": Application.Status.APPLIED,
+    "in_progress": Application.Status.REVIEW,
+    "complete": Application.Status.CLOSED,
+}
 
 @login_required
 def posting_applications(request, pk):
@@ -132,30 +162,67 @@ def posting_applications(request, pk):
         return redirect("home")
 
     posting = get_object_or_404(JobPosting, pk=pk, recruiter=recruiter)
+
     if request.method == "POST":
         try:
             application_id = int(request.POST.get("application_id", ""))
+
         except (TypeError, ValueError):
             messages.error(request, "Application not found.")
             return redirect("jobs:posting_applications", pk=posting.pk)
+
         application = get_object_or_404(
             Application, pk=application_id, job_posting=posting
         )
-        status = request.POST.get("status")
-        valid_statuses = dict(Application.Status.choices)
-        if status in valid_statuses:
-            application.status = status
-            application.save(update_fields=["status"])
-            messages.success(request, "Application status updated.")
+
+        # Kanban board things
+
+        category = request.POST.get("category")
+
+        if category:
+            pipeline_group = PIPELINE_GROUPS.get(category)
+
+            if pipeline_group is None:
+                messages.error(request, "Choose a valid category.")
+
+            else:
+                application.status = pipeline_group["new_status"]
+                application.save(update_fields=["status"])
         else:
-            messages.error(request, "Choose a valid application status.")
+            # the old code from earlier to make sure i dont break anything
+            status = request.POST.get("status")
+            valid_statuses = dict(Application.Status.choices)
+
+            if status in valid_statuses:
+                application.status = status
+                application.save(update_fields=["status"])
+                messages.success(request, "Application status updated.")
+            else:
+                messages.error(request, "Choose a valid application status.")
+
         return redirect("jobs:posting_applications", pk=posting.pk)
 
-    applications = posting.applications.select_related("job_seeker__user").order_by("-created_at")
+    applications = list(
+        posting.applications
+        .select_related("job_seeker__user")
+        .order_by("-created_at")
+    )
+    pipeline_columns = []
+
+    for key, group in PIPELINE_GROUPS.items():
+        pipeline_columns.append({
+            "key": key,
+            "label": group["label"],
+            "description": group["description"],
+            "applications": [
+                app for app in applications
+                if app.status in group["statuses"]
+            ],
+        })
+
     return render(request, "jobs/posting_applications.html", {
         "posting": posting,
         "applications": applications,
+        "pipeline_columns": pipeline_columns,
         "status_choices": Application.Status.choices,
     })
-        
-    

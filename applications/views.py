@@ -3,11 +3,14 @@ from urllib.parse import urlparse
 import json
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.mail import EmailMessage
+from django.core.validators import validate_email
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from jobs.models import JobPosting
-from .forms import ApplicationForm
+from .forms import ApplicationForm, CandidateEmailForm
 from .models import Application
 
 @login_required
@@ -235,6 +238,60 @@ def applicant_resume(request, pk):
     if not profile.resume:
         raise Http404("No resume on file for this candidate.")
     return FileResponse(profile.resume.open("rb"), content_type="application/pdf")
+
+
+@recruiter_required
+def email_candidate(request, pk):
+    recruiter = request.user.recruiter_profile
+    application = get_object_or_404(
+        Application.objects.select_related(
+            "job_seeker__user",
+            "job_posting__recruiter",
+        ),
+        pk=pk,
+        job_posting__recruiter=recruiter,
+    )
+
+    candidate_email = (application.job_seeker.user.email or "").strip()
+    recruiter_email = (request.user.email or "").strip()
+
+    try:
+        validate_email(candidate_email)
+    except ValidationError:
+        messages.error(request, "Candidate's email is invalid. Cannot send email.")
+        return redirect("applications:applicant_detail", pk=application.pk)
+
+    try:
+        validate_email(recruiter_email)
+    except ValidationError:
+        messages.error(request, "Your email is invalid. Cannot send email.")
+        return redirect("applications:applicant_detail", pk=application.pk)
+
+    if request.method == "POST":
+        form = CandidateEmailForm(request.POST)
+        if form.is_valid():
+            EmailMessage(
+                subject=form.cleaned_data["subject"],
+                body=form.cleaned_data["message"],
+                from_email=recruiter_email,
+                to=[candidate_email],
+                reply_to=[recruiter_email],
+            ).send(fail_silently=False)
+            messages.success(request, f"Email sent to {candidate_email}.")
+            return redirect("applications:applicant_detail", pk=application.pk)
+    else:
+        form = CandidateEmailForm()
+
+    return render(
+        request,
+        "applications/email_candidate.html",
+        {
+            "form": form,
+            "application": application,
+            "candidate": application.job_seeker,
+            "posting": application.job_posting,
+        },
+    )
 
 # Ensure skills are converted from JSON/string format into clean Python lists
 def clean_skills(skills_data):

@@ -1,0 +1,73 @@
+<article class="pipeline-card">
+    <div class="pipeline-card-top">
+        <div>
+            <h3>
+                {{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}
+            </h3>
+
+            {% if application.job_seeker.headline %}
+                <p class="pipeline-headline">
+                    {{ application.job_seeker.headline }}
+                </p>
+            {% endif %}
+        </div>
+
+        <span class="pipeline-date">
+            {{ application.created_at|date:"M j" }}
+        </span>
+    </div>
+
+    {% if application.tailored_note %}
+        <p class="pipeline-note">
+            {{ application.tailored_note|truncatechars:120 }}
+        </p>
+    {% endif %}
+
+    <div class="pipeline-card-actions">
+        <a class="button"
+           href="{% url 'applications:applicant_detail' application.pk %}">
+            Review profile
+        </a>
+
+        <a class="pipeline-secondary-link"
+           href="{% url 'applications:email_candidate' application.pk %}">
+            Email
+        </a>
+
+        <a class="pipeline-secondary-link"
+           href="{% url 'messaging:new' %}?candidate={{ application.job_seeker.pk }}">
+            Message
+        </a>
+    </div>
+
+    <form method="post" class="pipeline-status-form">
+        {% csrf_token %}
+
+        <input type="hidden"
+            name="application_id"
+            value="{{ application.pk }}">
+
+        <label for="category-{{ application.pk }}">
+            Pipeline stage
+        </label>
+
+        <select id="category-{{ application.pk }}"
+                name="category"
+                onchange="this.form.submit()">
+            <option value="incomplete"
+                    {% if current_category == "incomplete" %}selected{% endif %}>
+                Incomplete
+            </option>
+
+            <option value="in_progress"
+                    {% if current_category == "in_progress" %}selected{% endif %}>
+                In progress
+            </option>
+
+            <option value="complete"
+                    {% if current_category == "complete" %}selected{% endif %}>
+                Complete
+            </option>
+        </select>
+    </form>
+</article>

@@ -37,6 +37,7 @@
             <section style="background: #fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.5rem;">
                 <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:.07em;
                             color: #94a3b8; margin:0 0 1rem;">Contact</h2>
+                <p><a class="button" href="{% url 'applications:email_candidate' application.pk %}">Email candidate</a></p>
                 <p><a class="button" href="{% url 'messaging:new' %}?candidate={{ profile.pk }}">Message candidate</a></p>
                 <p style="margin: 0 0 6px;">
                     <strong>Email: </strong>

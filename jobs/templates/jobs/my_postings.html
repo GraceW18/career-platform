@@ -1,23 +1,77 @@
-{# "My Postings" dashboard for a logged-in recruiter #}
-
 {% extends "base.html" %}
 {% block title %}My Postings | Career Platform{% endblock %}
 
 {% block content %}
-<h1>My Job Postings</h1>
-<a href="{% url 'jobs:post' %}">+ Post a New Job</a>
-<ul>
+<div class="page-intro">
+    <div class="posting-dashboard-header">
+        <div>
+            <p class="posting-eyebrow">RECRUITER WORKSPACE</p>
+            <h1>My Job Postings</h1>
+        </div>
+    </div>
+</div>
+
+<div class="posting-dashboard-summary" aria-label="Posting summary">
+    <div class="posting-summary-card">
+        <span class="posting-summary-label">TOTAL POSTINGS</span>
+        <strong>{{ postings|length }}</strong>
+        <span>roles in your workspace</span>
+    </div>
+    <a class="posting-summary-card posting-summary-card-action" href="{% url 'jobs:post' %}">
+        <strong>+ Post a New Job</strong>
+    </a>
+</div>
+
+<section class="listing" aria-label="My job postings">
     {% for posting in postings %}
-    <li>
-        <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
-        (<a href="{% url 'jobs:posting_applications' posting.pk %}">Applicants ({{ posting.applications.count }})</a>)
-        (<a href="{% url 'applications:applicant_list' posting.pk %}">Review Candidates</a>)
-        <span>{{ posting.get_status_display }}</span>
-        (<a href="{% url 'jobs:edit' posting.pk %}">edit</a>)
-    </li>
+    <article class="listing-card posting-card posting-{{ posting.status }}">
+        <div class="posting-card-main">
+            <div class="posting-card-heading">
+                <div>
+                    <p class="posting-card-kicker">{{ posting.get_status_display|upper }}</p>
+                    <h2 class="posting-card-title">
+                        <a href="{% url 'jobs:detail' posting.pk %}">{{ posting.title }}</a>
+                    </h2>
+                </div>
+                <span class="status-pill status-{{ posting.status }}">
+                    {{ posting.get_status_display }}
+                </span>
+            </div>
+            <p class="posting-card-meta">
+                {{ posting.company_name|default:"Your company" }}
+            </p>
+            <div class="posting-card-details">
+                {% if posting.location %}
+                    <span>⌖ {{ posting.location }}</span>
+                {% endif %}
+                <span>▣ {{ posting.get_employment_type_display }}</span>
+                {% if posting.salary_min or posting.salary_max %}
+                    <span>
+                        ${{ posting.salary_min|default:"—" }}{% if posting.salary_min and posting.salary_max %}–{% endif %}{{ posting.salary_max|default:"—" }}
+                    </span>
+                {% endif %}
+            </div>
+            <div class="posting-card-summary">
+                <strong>{{ posting.applications.count }}</strong>
+                <span>applicant{{ posting.applications.count|pluralize }}</span>
+            </div>
+        </div>
+        <div class="job-actions posting-card-actions">
+            <a class="button posting-action-button" href="{% url 'applications:applicant_list' posting.pk %}">
+                Review Candidate
+            </a>
+            <a class="button posting-action-button" href="{% url 'jobs:posting_applications' posting.pk %}">
+                Update Status
+            </a>
+            <a class="button posting-action-button" href="{% url 'jobs:edit' posting.pk %}">Edit</a>
+        </div>
+    </article>
     {% empty %}
-        {# this renders only if `postings` has 0 items #}
-        <li>You haven't posted any jobs yet.</li>
+        <div class="empty-state posting-empty-state">
+            <h2>No job postings yet</h2>
+            <p>Create your first opening to start receiving applications.</p>
+            <a class="button" href="{% url 'jobs:post' %}">Post a New Job</a>
+        </div>
     {% endfor %}
-</ul>
+</section>
 {% endblock %}

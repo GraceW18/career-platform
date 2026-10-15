@@ -1,0 +1,22 @@
+<section class="pipeline-column pipeline-column-{{ column.key }}">
+    <header class="pipeline-column-header">
+        <div>
+            <h2>{{ column.label }}</h2>
+            <p>{{ column.description }}</p>
+        </div>
+
+        <span class="pipeline-column-count">
+            {{ column.applications|length }}
+        </span>
+    </header>
+
+    <div class="pipeline-cards">
+        {% for application in column.applications %}
+            {% include "jobs/partials/application_card.html" with application=application current_category=column.key %}
+        {% empty %}
+            <p class="pipeline-card-empty">
+                No applications in this stage.
+            </p>
+        {% endfor %}
+    </div>
+</section>

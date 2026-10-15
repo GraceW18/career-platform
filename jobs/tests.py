@@ -121,4 +121,133 @@ class NotificationsPageTests(TestCase):
 	def test_nav_link_visible_to_job_seekers(self):
 		self.client.force_login(self.seeker_user)
 		self.assertContains(self.client.get(reverse("home")), self.url)
+
+
+class ApplicantPipelineTests(TestCase):
+	@classmethod
+	def setUpTestData(cls):
+		cls.recruiter_user = User.objects.create_user(
+		    username="pipeline-recruiter",
+		)
+		cls.recruiter = RecruiterProfile.objects.create(
+		    user=cls.recruiter_user,
+		    company_name="Pipeline Co",
+		)
+		cls.other_recruiter_user = User.objects.create_user(
+		    username="other-pipeline-recruiter",
+		)
+		cls.other_recruiter = RecruiterProfile.objects.create(
+		    user=cls.other_recruiter_user,
+		    company_name="Other Pipeline Co",
+		)
+		cls.seeker_user = User.objects.create_user(
+		    username="pipeline-seeker",
+		    email="pipeline@example.test",
+		)
+		cls.seeker = JobSeekerProfile.objects.create(
+		    user=cls.seeker_user,
+		    headline="Python Developer",
+		    skills=["Python", "Django"],
+		)
+		cls.job = JobPosting.objects.create(
+		    recruiter=cls.recruiter,
+		    title="Pipeline Developer",
+		    company_name="Pipeline Co",
+		    status=JobPosting.Status.OPEN,
+		)
+		cls.application = Application.objects.create(
+		    job_seeker=cls.seeker,
+		    job_posting=cls.job,
+		    status=Application.Status.APPLIED,
+		)
+		cls.url = reverse(
+		    "jobs:posting_applications",
+		    args=[cls.job.pk],
+		)
+
+	def test_recruiter_can_view_all_pipeline_columns(self):
+		self.client.force_login(self.recruiter_user)
+
+		response = self.client.get(self.url)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "Incomplete")
+		self.assertContains(response, "In progress")
+		self.assertContains(response, "Complete")
+		self.assertContains(response, self.seeker_user.username)
+
+	def test_category_update_moves_application_to_in_progress(self):
+		self.client.force_login(self.recruiter_user)
+
+		response = self.client.post(
+		    self.url,
+		    {
+		        "application_id": self.application.pk,
+		        "category": "in_progress",
+		    },
+		)
+
+		self.assertRedirects(response, self.url)
+		self.application.refresh_from_db()
+		self.assertEqual(
+		    self.application.status,
+		    Application.Status.REVIEW,
+		)
+
+	def test_category_update_moves_application_to_complete(self):
+		self.client.force_login(self.recruiter_user)
+
+		response = self.client.post(
+		    self.url,
+		    {
+		        "application_id": self.application.pk,
+		        "category": "complete",
+		    },
+		)
+
+		self.assertRedirects(response, self.url)
+		self.application.refresh_from_db()
+		self.assertEqual(
+		    self.application.status,
+		    Application.Status.CLOSED,
+		)
+
+	def test_existing_status_update_still_works(self):
+		self.client.force_login(self.recruiter_user)
+
+		response = self.client.post(
+		    self.url,
+		    {
+		        "application_id": self.application.pk,
+		        "status": Application.Status.INTERVIEW,
+		    },
+		)
+
+		self.assertRedirects(response, self.url)
+		self.application.refresh_from_db()
+		self.assertEqual(
+		    self.application.status,
+		    Application.Status.INTERVIEW,
+		)
+
+	def test_other_recruiter_cannot_view_or_update_pipeline(self):
+		self.client.force_login(self.other_recruiter_user)
+
+		get_response = self.client.get(self.url)
+		self.assertEqual(get_response.status_code, 404)
+
+		post_response = self.client.post(
+		    self.url,
+		    {
+		        "application_id": self.application.pk,
+		        "category": "complete",
+		    },
+		)
+		self.assertEqual(post_response.status_code, 404)
+
+		self.application.refresh_from_db()
+		self.assertEqual(
+		    self.application.status,
+		    Application.Status.APPLIED,
+		)
 		
