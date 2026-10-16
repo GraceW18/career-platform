@@ -75,6 +75,8 @@
 
 {% if request.user == object.recruiter.user %}
     <a href="{% url 'jobs:edit' object.pk %}">Edit This Posting</a>
+{% elif user.is_authenticated %}
+    <p><a class="report-link" href="{% url 'reports:report_job' object.pk %}">Report this posting</a></p>
 {% endif %}
 {% endblock %}
 

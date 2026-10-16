@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     'jobs',
     'applications',
     'messaging',
+    'reports',
 ]
 
 MIDDLEWARE = [
