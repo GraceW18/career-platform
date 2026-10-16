@@ -4,14 +4,15 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-from .settings import *
-
 load_dotenv(
     os.environ.get(
         "DJANGO_ENV_FILE", str(Path.home() / ".config/career-platform/production.env")
     ),
     override=False,
 )
+
+from .settings import *
+
 DEBUG = False
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-"):
