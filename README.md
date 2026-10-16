@@ -28,3 +28,16 @@ For hosting, follow the [PythonAnywhere deployment guide](docs/pythonanywhere.md
 The Messages tab shows an unread count on each page load. The inbox highlights conversations with unread messages and previews the latest message. Opening a conversation marks incoming messages as read; your own sent messages do not count as unread.
 
 Run `python manage.py migrate` to create the messaging tables. Recruiters can use the Messages tab's New message form or the Message link on a candidate card or applicant list. Public candidates and applicants to the recruiter's own jobs can be contacted. Candidates can read and reply from their Messages tab; conversation history is saved inside the platform. Run `python manage.py test messaging` to check messaging and participant access.
+
+## Email
+
+For host email testing, please do the onboarding steps below:
+
+  1. when signing up as recruiter, use your own gmail or create a new one (the gmail must be a valid one for this function to work)
+  2. go 'myaccount.google.com' -> security -> sign in
+  3. select on 2 step verfication, turn that on
+  4. refresh page
+  5. in a new tab, go to'myaccount.google.com/apppasswords'
+  6. enter a app name of your choosing (ex. 'career_platform')
+  7. click 'create'
+  8. save the generated passkey in 'HOST_PASSWORD' in the env file
