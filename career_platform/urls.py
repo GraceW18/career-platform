@@ -37,9 +37,6 @@ urlpatterns = [
     path('manage/export/users/', admin_views.export_users, name='admin_export_users'),
     path('manage/export/jobs/', admin_views.export_jobs, name='admin_export_jobs'),
     path('manage/export/applications/', admin_views.export_applications, name='admin_export_applications'),
-    path('manage/reports/', admin_views.reports_list, name='admin_reports'),
-    path('manage/reports/<int:report_id>/', admin_views.report_detail, name='admin_report_detail'),
-    path('manage/reports/<int:report_id>/update/', admin_views.report_update, name='admin_report_update'),
 
     # Job seeker listing
     path('jobs/', views.jobs_page, name='jobs_page'),
@@ -58,7 +55,6 @@ urlpatterns = [
     path('candidates/', include('candidates.urls')),
     path('candidates/<int:pk>/', views.candidate_profile, name='candidate_profile'),
     path('messages/', include('messaging.urls')),
-    path('report/', include('reports.urls')),
     path('applications/', views.applications_page, name='applications_page'),
     path('applications/', include('applications.urls')),
 

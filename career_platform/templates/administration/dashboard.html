@@ -21,7 +21,6 @@
         <div class="stat-card"><span class="stat-number">{{ job_count }}</span><span class="stat-label">Job posts</span></div>
         <div class="stat-card"><span class="stat-number">{{ open_job_count }}</span><span class="stat-label">Open posts</span></div>
         <div class="stat-card"><span class="stat-number">{{ application_count }}</span><span class="stat-label">Applications</span></div>
-        <div class="stat-card"><span class="stat-number">{{ open_report_count }}</span><span class="stat-label">Open reports</span></div>
     </section>
 
     <section class="section-heading">
@@ -37,11 +36,6 @@
             <h3>Moderate jobs</h3>
             <p>Hide or remove spam and abusive job posts.</p>
             <span class="card-link">Moderate jobs &rarr;</span>
-        </a>
-        <a class="feature-card" href="{% url 'admin_reports' %}">
-            <h3>Review reports</h3>
-            <p>Investigate reports about users and job posts{% if open_report_count %} ({{ open_report_count }} open){% endif %}.</p>
-            <span class="card-link">Review reports &rarr;</span>
         </a>
     </section>
 
