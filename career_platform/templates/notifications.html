@@ -6,6 +6,18 @@
         <p>Updates and suggestions to help your {% if is_recruiter %}hiring process{% else %}job search{% endif %}</p>
     </section>
     {% if is_recruiter %}
+        <section aria-label="Saved search notifications">
+            <h2>New matches for your saved searches</h2>
+            <p><a href="{% url 'candidates:saved_searches' %}">Manage saved searches and mark matches as read</a></p>
+            <ul>
+            {% for match in saved_search_matches %}
+                <li><a href="{% url 'candidate_profile' match.candidate_id %}">{{ match.candidate.user.get_full_name|default:match.candidate.user.username }}</a> now matches <a href="{{ match.search.get_absolute_url }}">{{ match.search.name }}</a>.</li>
+            {% empty %}
+                <li>No new saved-search matches.</li>
+            {% endfor %}
+            </ul>
+        </section>
+
         {# User Story 17 #}
         <section class="section-heading">
             <h2>Recommended Candidates</h2>

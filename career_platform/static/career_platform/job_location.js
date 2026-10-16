@@ -1,4 +1,9 @@
 (function () {
+    if (!window.L) {
+        const status = document.getElementById('location-status');
+        if (status) status.textContent = 'The map could not load. You can still enter or clear latitude and longitude manually.';
+        return;
+    }
     const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
     const RECRUITER_TILE_URL = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';

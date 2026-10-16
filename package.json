@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:geo": "node --test tests/geo.test.mjs",
+    "test:geo": "node --test tests/geo.test.mjs tests/clusters.test.mjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {

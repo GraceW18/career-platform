@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Applicant locations | Career Platform{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+{% block content %}
+<p><a href="{% url 'jobs:my_postings' %}">My postings</a></p>
+<h1>Where applicants are based</h1>
+<p>Distinct applicants to your postings, grouped by approximate location. Multiple applications from one person count once. Zoom in to separate nearby groups.</p>
+<form method="get" aria-label="Filter applicant locations">
+    {{ form.as_p }}
+    <button type="submit">Apply job filter</button>
+    <a href="{% url 'candidates:applicant_map' %}">All my postings</a>
+</form>
+<p id="applicant-map-count" role="status">{{ mapped_count }} mapped applicant{{ mapped_count|pluralize }} · {{ unmapped_count }} without a map location · {{ candidates|length }} total</p>
+<p id="applicant-map-message" role="status"></p>
+<div id="applicant-map" class="applicant-map" aria-label="Applicant location clusters"></div>
+<noscript><p>Enable JavaScript to see clusters. Applicant details are available below.</p></noscript>
+<p id="cluster-selection" aria-live="polite">Showing all applicants.</p>
+<button type="button" id="show-all-applicants" hidden>Show all applicants</button>
+<section class="applicant-location-list" aria-label="Applicants by location">
+    {% for candidate in candidates %}
+    <article data-applicant-id="{{ candidate.pk }}" class="applicant-location-row">
+        <h2><a href="{% url 'candidate_profile' candidate.pk %}">{{ candidate.user.get_full_name|default:candidate.user.username }}</a></h2>
+        <p>{{ candidate.location|default:"City not provided" }} · {{ candidate.headline|default:"Job seeker" }}</p>
+    </article>
+    {% empty %}<p>No applicants match this selection.</p>{% endfor %}
+</section>
+{{ map_candidates|json_script:"applicant-map-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="{% static 'career_platform/applicant_map.js' %}"></script>
+{% endblock %}

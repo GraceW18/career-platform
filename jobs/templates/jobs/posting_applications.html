@@ -15,6 +15,7 @@ Applicant Pipeline - {{ posting.title }} | Career Platform
 
             <p class="pipeline-eyebrow">Applicant pipeline</p>
             <h1>{{ posting.title }}</h1>
+            <a href="{% url 'candidates:applicant_map' %}?job={{ posting.pk }}">View applicant locations</a>
         </div>
     </header>
 

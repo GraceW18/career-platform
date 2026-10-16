@@ -8,6 +8,8 @@
         <p>Search public profiles by skills, location, or projects.</p>
     </section>
 
+    <p><a href="{% url 'candidates:saved_searches' %}">Saved searches and new matches</a></p>
+    {{ search_form.errors }}
     <form method="get" action="{% url 'candidates_page' %}" aria-label="Search candidates">
         <label>
             Skills
@@ -25,6 +27,18 @@
         <a href="{% url 'candidates_page' %}">Reset</a>
     </form>
 
+    {% if not search_form.errors %}
+    <form method="post" action="{% url 'candidates:save_search' %}" class="saved-search-form" aria-label="Save candidate search">
+        {% csrf_token %}
+        <input type="hidden" name="skills" value="{{ skills_query }}">
+        <input type="hidden" name="location" value="{{ location_query }}">
+        <input type="hidden" name="projects" value="{{ projects_query }}">
+        <label for="saved-search-name">Search name</label>
+        <input id="saved-search-name" name="name" maxlength="80" required placeholder="e.g. Python developers in Atlanta">
+        <button type="submit">Save this search</button>
+        <p>Save the filters shown above. New public matches will appear in Notifications; existing matches are not marked new.</p>
+    </form>
+    {% endif %}
     <section class="listing candidate-grid" aria-label="Candidate profiles">
         {% for candidate in candidates %}
             <article class="candidate-card">
@@ -32,7 +46,7 @@
                 <h2><a href="{% url 'candidate_profile' candidate.pk %}">{{ candidate.user.get_full_name|default:candidate.user.username }}</a></h2>
                 <p>{{ candidate.headline|default:"Job seeker" }}</p>
                 {% if candidate.skill_list %}
-                    <ul class="skill-list"></ul>
+                    <ul class="skill-list">
                         {% for skill in candidate.skill_list|slice:":5" %}
                             <li>{{ skill }}</li>
                         {% endfor %}

@@ -1,3 +1,5 @@
+import math
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
@@ -67,7 +69,7 @@ class JobSeekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = JobSeekerProfile
-        fields = ['headline', 'education', 'experience', 'links', 'privacy_level', 'resume']
+        fields = ['headline', 'education', 'experience', 'links', 'privacy_level', 'resume', 'location', 'projects', 'latitude', 'longitude']
         widgets = {
             'education': forms.Textarea(attrs={'rows': 4}),
             'experience': forms.Textarea(attrs={'rows': 4}),
@@ -79,7 +81,21 @@ class JobSeekerProfileForm(forms.ModelForm):
         # Prefill the extra fields from the existing instance.
         if self.instance and self.instance.pk:
             self.fields['email'].initial = self.instance.user.email
-            self.fields['skills'].initial = ', '.join(self.instance.skills or [])
+            self.fields['skills'].initial = ', '.join(str(skill) for skill in self.instance.skill_list)
+
+    def clean(self):
+        data = super().clean()
+        latitude, longitude = data.get('latitude'), data.get('longitude')
+        if (latitude is None) != (longitude is None):
+            self.add_error(None, 'Provide both latitude and longitude, or clear both.')
+        for field in ('latitude', 'longitude'):
+            value = data.get(field)
+            if value is not None:
+                if not math.isfinite(value):
+                    self.add_error(field, 'Enter a finite coordinate.')
+                else:
+                    data[field] = round(value, 2)
+        return data
 
     def clean_skills(self):
         raw = self.cleaned_data.get('skills', '')

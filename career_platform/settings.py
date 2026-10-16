@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     'jobs',
     'applications',
     'messaging',
+    'candidates',
 ]
 
 MIDDLEWARE = [
@@ -48,6 +49,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'messaging.context_processors.unread_messages',
+                'candidates.context_processors.saved_search_notifications',
             ],
         },
     },

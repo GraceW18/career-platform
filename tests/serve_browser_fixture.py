@@ -19,7 +19,8 @@ with tempfile.TemporaryDirectory(prefix="career-browser-") as folder:
     from django.core.management import call_command
     from jobs.models import JobPosting
     from django.contrib.auth.models import User
-    from accounts.models import RecruiterProfile
+    from accounts.models import RecruiterProfile, JobSeekerProfile
+    from applications.models import Application
 
     call_command("migrate", verbosity=0)
     owner = User.objects.create_user(username="browser-recruiter", password="FixtureOnly-2340")
@@ -39,4 +40,15 @@ with tempfile.TemporaryDirectory(prefix="career-browser-") as folder:
             is_remote=True,
             visa_sponsorship=True,
         )
+    discovery_user = User.objects.create_user(username="discovery-recruiter", password="FixtureOnly-2340")
+    discovery_recruiter = RecruiterProfile.objects.create(user=discovery_user, company_name="Discovery fixture")
+    first_job = JobPosting.objects.create(recruiter=discovery_recruiter, title="Map fixture one", status="closed")
+    second_job = JobPosting.objects.create(recruiter=discovery_recruiter, title="Map fixture two", status="closed")
+    for name, latitude, longitude in [("cluster-a", 33.77, -84.39), ("cluster-b", 33.77, -84.39), ("unmapped-applicant", None, None), ("future-match", None, None)]:
+        user = User.objects.create_user(username=name, email=f"{name}@example.test", password="FixtureOnly-2340")
+        profile = JobSeekerProfile.objects.create(user=user, headline="Discovery engineer", skills=["Rust"], location="Atlanta", latitude=latitude, longitude=longitude)
+        if name != "future-match":
+            Application.objects.create(job_seeker=profile, job_posting=first_job)
+        if name == "cluster-a":
+            Application.objects.create(job_seeker=profile, job_posting=second_job)
     call_command("runserver", "127.0.0.1:8011", use_reloader=False)
