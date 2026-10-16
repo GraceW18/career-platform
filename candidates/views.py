@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from .models import SavedCandidateSearch
 from .search import SaveCandidateSearchForm
-from .services import refresh_searches, save_search, visible_matches
+from .services import save_search, visible_matches
 
 
 @login_required
@@ -35,7 +35,6 @@ def saved_searches(request):
     if not hasattr(request.user, "recruiter_profile"):
         return redirect("home")
     recruiter = request.user.recruiter_profile
-    refresh_searches(recruiter)
     return render(
         request,
         "candidates/saved_searches.html",

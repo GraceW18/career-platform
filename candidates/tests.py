@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
@@ -10,7 +12,7 @@ from applications.models import Application
 from jobs.models import JobPosting
 from .models import CandidateSearchMatch, SavedCandidateSearch
 from .search import search_candidates
-from .services import refresh_searches, save_search
+from .services import save_search
 
 
 class RecruiterDiscoveryTests(TestCase):
@@ -132,7 +134,7 @@ class RecruiterDiscoveryTests(TestCase):
         self.profile.save()
         self.assertIsNone(search.matches.get().read_at)
 
-    def test_bulk_updates_are_reconciled_by_command_and_notifications(self):
+    def test_bulk_updates_require_command_but_private_matches_are_hidden_immediately(self):
         search, _ = save_search(self.recruiter, {**self.data, "skills": "Rust"})
         JobSeekerProfile.objects.filter(pk=self.profile.pk).update(skills=["Rust"])
         call_command("refresh_candidate_searches", verbosity=0)
@@ -140,10 +142,27 @@ class RecruiterDiscoveryTests(TestCase):
         JobSeekerProfile.objects.filter(pk=self.profile.pk).update(
             privacy_level="private"
         )
-        self.assertNotContains(
-            self.client.get(reverse("notifications_page")), "existing now matches"
-        )
+        response = self.client.get(reverse("notifications_page"))
+        self.assertEqual(list(response.context["saved_search_matches"]), [])
+        response = self.client.get(reverse("candidates:saved_searches"))
+        self.assertEqual(list(response.context["match_page"]), [])
+        self.assertEqual(response.context["unread_search_matches"], 0)
+        self.assertTrue(search.matches.exists())
+        call_command("refresh_candidate_searches", verbosity=0)
         self.assertFalse(search.matches.exists())
+
+    def test_page_loads_never_scan_candidates_or_reconcile_even_with_no_matches(self):
+        search, _ = save_search(self.recruiter, {**self.data, "skills": "Rust"})
+        JobSeekerProfile.objects.filter(pk=self.profile.pk).update(skills=["Rust"])
+        with patch("candidates.services.public_candidates") as candidate_scan:
+            for route in ("notifications_page", "candidates:saved_searches"):
+                for parameters in ({}, {"force": "1"}):
+                    response = self.client.get(reverse(route), parameters)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertFalse(search.matches.exists())
+            candidate_scan.assert_not_called()
+        call_command("refresh_candidate_searches", verbosity=0)
+        self.assertEqual(search.matches.count(), 1)
 
     def test_owner_only_mutations_and_post_only(self):
         search, _ = save_search(self.recruiter, self.data)

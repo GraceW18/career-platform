@@ -10,7 +10,7 @@ from jobs.search import JobSearchForm, search_jobs
 from jobs.recommendations import recommend_jobs, recommend_candidates
 from django.db.models import Q
 from candidates.search import search_candidates
-from candidates.services import refresh_searches, visible_matches
+from candidates.services import visible_matches
 import math
 
 def _is_recruiter(request):
@@ -117,7 +117,6 @@ def notifications_page(request):
     """
     user = request.user
     if hasattr(user, 'recruiter_profile'):
-        refresh_searches(user.recruiter_profile)
         return render(request, 'notifications.html', {
             'saved_search_matches': visible_matches(user.recruiter_profile).filter(read_at__isnull=True)[:10],
             'is_recruiter': True,
