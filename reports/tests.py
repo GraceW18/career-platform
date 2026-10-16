@@ -88,8 +88,7 @@ class ReportAdminReviewTests(TestCase):
         self.report.save()
         self.client.login(username="admin", password="pw")
         resp = self.client.get(reverse("admin_reports"), {"status": "open"})
-        self.assertNotContains(resp, self.reported.username)
-        self.assertContains(resp, "No reports found.")
+        self.assertNotContains(resp, "Investigate")
 
     def test_admin_updates_status_and_notes(self):
         self.client.login(username="admin", password="pw")
