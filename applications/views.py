@@ -1,9 +1,11 @@
 from functools import wraps
 from urllib.parse import urlparse
 import json
+import logging
 import smtplib
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
 from django.core.validators import validate_email
@@ -13,6 +15,8 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from jobs.models import JobPosting
 from .forms import ApplicationForm, CandidateEmailForm
 from .models import Application
+
+logger = logging.getLogger(__name__)
 
 @login_required
 def apply(request, job_id):
@@ -255,23 +259,51 @@ def email_candidate(request, pk):
 
     candidate_email = (application.job_seeker.user.email or "").strip()
     recruiter_email = (request.user.email or "").strip()
+    logger.warning(
+        "Email diagnostics: loaded email request application=%s candidate=%s recruiter=%s",
+        application.pk,
+        candidate_email,
+        recruiter_email,
+    )
 
     try:
         validate_email(candidate_email)
     except ValidationError:
+        logger.warning(
+            "Email diagnostics: candidate email validation failed application=%s",
+            application.pk,
+        )
         messages.error(request, "Candidate's email is invalid. Cannot send email.")
         return redirect("applications:applicant_detail", pk=application.pk)
+    logger.warning("Email diagnostics: candidate email validation passed")
 
     try:
         validate_email(recruiter_email)
     except ValidationError:
+        logger.warning(
+            "Email diagnostics: recruiter email validation failed application=%s",
+            application.pk,
+        )
         messages.error(request, "Your email is invalid. Cannot send email.")
         return redirect("applications:applicant_detail", pk=application.pk)
+    logger.warning("Email diagnostics: recruiter email validation passed")
 
     if request.method == "POST":
+        logger.warning("Email diagnostics: POST request received application=%s", application.pk)
         form = CandidateEmailForm(request.POST)
         if form.is_valid():
+            logger.warning(
+                "Email diagnostics: form validation passed application=%s",
+                application.pk,
+            )
             try:
+                logger.warning(
+                    "Email diagnostics: connecting to SMTP host=%s port=%s tls=%s user=%s",
+                    settings.EMAIL_HOST,
+                    settings.EMAIL_PORT,
+                    settings.EMAIL_USE_TLS,
+                    settings.EMAIL_HOST_USER,
+                )
                 EmailMessage(
                     subject=form.cleaned_data["subject"],
                     body=form.cleaned_data["message"],
@@ -280,6 +312,12 @@ def email_candidate(request, pk):
                     reply_to=[recruiter_email],
                 ).send(fail_silently=False)
             except (smtplib.SMTPException, OSError):
+                logger.exception(
+                    "Email diagnostics: SMTP send failed application=%s host=%s port=%s",
+                    application.pk,
+                    settings.EMAIL_HOST,
+                    settings.EMAIL_PORT,
+                )
                 messages.error(
                     request,
                     "The email could not be sent because the mail service "
@@ -289,8 +327,15 @@ def email_candidate(request, pk):
                     "applications:applicant_detail",
                     pk=application.pk,
                 )
+            logger.warning("Email diagnostics: SMTP send completed successfully")
             messages.success(request, f"Email sent to {candidate_email}.")
             return redirect("applications:applicant_detail", pk=application.pk)
+        messages.error(request, "The email could not be sent. Please correct the form errors and try again.")
+        logger.warning(
+            "Email diagnostics: form validation failed application=%s errors=%s",
+            application.pk,
+            form.errors.as_json(),
+        )
     else:
         form = CandidateEmailForm()
 
