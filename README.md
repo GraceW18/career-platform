@@ -41,3 +41,7 @@ For host email testing, please do the onboarding steps below:
   6. enter a app name of your choosing (ex. 'career_platform')
   7. click 'create'
   8. save the generated passkey in 'HOST_PASSWORD' in the env file
+
+## Saved candidate searches and applicant maps
+
+KAN-17 adds named candidate searches and persistent in-app notifications for new matches. KAN-20 adds location clusters of applicants to a recruiter's own postings, with optional approximate coordinates in job-seeker profiles. See [behavior, privacy, deployment, and verification](docs/recruiter-discovery.md). Run migrations and collect static files before reloading the hosted app.

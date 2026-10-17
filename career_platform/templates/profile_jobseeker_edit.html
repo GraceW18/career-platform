@@ -1,4 +1,8 @@
 {% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
 {% block title %}Edit Profile | Career Platform{% endblock %}
 
 {% block content %}
@@ -37,6 +41,19 @@
         {{ form.experience }}
         {% if form.experience.errors %}<p class="form-error">{{ form.experience.errors.0 }}</p>{% endif %}
 
+        <label for="{{ form.location.id_for_label }}">City or region</label>
+        {{ form.location }} {{ form.location.errors }}
+        <label for="{{ form.projects.id_for_label }}">Projects</label>
+        {{ form.projects }} {{ form.projects.errors }}
+        <fieldset class="profile-location-fields">
+            <legend>Approximate location for recruiters you apply to (optional)</legend>
+            <p>Choose your city or area, not your home address. Coordinates are rounded to two decimal places. Recruiters can map your location only after you apply to one of their jobs, even if your profile is public.</p>
+            {{ form.latitude.as_field_group }}
+            {{ form.longitude.as_field_group }}
+            <div id="location-picker" class="location-map" aria-label="Choose an approximate profile location"></div>
+            <p id="location-status" role="status">Enter coordinates or select an area on the map.</p>
+            <button type="button" id="clear-pin">Clear map location</button>
+        </fieldset>
         <label for="{{ form.links.id_for_label }}">Links</label>
         {{ form.links }}
         {% if form.links.help_text %}<small style="color:#64748b;">{{ form.links.help_text }}</small>{% endif %}
@@ -57,4 +74,9 @@
         </div>
     </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'career_platform/job_location.js' %}"></script>
 {% endblock %}

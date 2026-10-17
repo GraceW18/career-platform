@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import FileExtensionValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.db import models
 
 
@@ -36,6 +36,8 @@ class JobSeekerProfile(models.Model):
     )
     
     location = models.CharField(max_length=255, blank=True)
+    latitude = models.FloatField(null=True, blank=True, validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(null=True, blank=True, validators=[MinValueValidator(-180), MaxValueValidator(180)])
     projects = models.TextField(blank=True, help_text="List your projects and separate them by commas.")
 
     resume = models.FileField(

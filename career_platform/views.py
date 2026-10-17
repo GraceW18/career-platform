@@ -9,6 +9,8 @@ from jobs.models import JobPosting
 from jobs.search import JobSearchForm, search_jobs
 from jobs.recommendations import recommend_jobs, recommend_candidates
 from django.db.models import Q
+from candidates.search import search_candidates
+from candidates.services import visible_matches
 import math
 
 def _is_recruiter(request):
@@ -89,27 +91,14 @@ def remove_from_cart(request, job_id):
 def candidates_page(request):
     if not _is_recruiter(request):
         return redirect('home')
-    candidates = JobSeekerProfile.objects.filter(
-        privacy_level=JobSeekerProfile.PrivacyLevel.PUBLIC
-    ).select_related('user').order_by('user__first_name', 'user__last_name')
-
-    skills = request.GET.get('skills', '').strip()
-    location = request.GET.get('location', '').strip()
-    projects = request.GET.get('projects', '').strip()
-
-    if skills:
-        candidates = candidates.filter(skills__icontains=skills)
-    if location:
-        candidates = candidates.filter(location__icontains=location)
-    if projects:
-        candidates = candidates.filter(projects__icontains=projects)
-    
+    form, candidates = search_candidates(request.GET)
     return render(request, 'candidates.html', {
         'candidates': candidates,
-        'skills_query': skills,
-        'location_query': location,
-        'projects_query': projects,
-        'search_performed': bool(skills or location or projects),
+        'search_form': form,
+        'skills_query': request.GET.get('skills', ''),
+        'location_query': request.GET.get('location', ''),
+        'projects_query': request.GET.get('projects', ''),
+        'search_performed': any(request.GET.get(key) for key in ('skills', 'location', 'projects')),
     })
 
 def applications_page(request):
@@ -129,6 +118,7 @@ def notifications_page(request):
     user = request.user
     if hasattr(user, 'recruiter_profile'):
         return render(request, 'notifications.html', {
+            'saved_search_matches': visible_matches(user.recruiter_profile).filter(read_at__isnull=True)[:10],
             'is_recruiter': True,
             'candidate_recommendations': recommend_candidates(user.recruiter_profile),
         })

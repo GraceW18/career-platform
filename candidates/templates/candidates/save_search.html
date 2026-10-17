@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Save candidate search | Career Platform{% endblock %}
+{% block content %}
+<h1>Save candidate search</h1>
+<form method="post" action="{% url 'candidates:save_search' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save search</button>
+    <a href="{% url 'candidates_page' %}">Back to candidates</a>
+</form>
+{% endblock %}

@@ -22,11 +22,11 @@
                         <a href="{% url 'jobs:post' %}">Post a Job</a>
                         <a href="{% url 'jobs:my_postings' %}">My Postings</a>
                         <a href="{% url 'candidates_page' %}">Candidates</a>
-                        <a href="{% url 'notifications_page' %}" {% if request.resolver_match.url_name == 'notifications_page' %}aria-current="page"{% endif %}>Notifications</a>
+                        <a href="{% url 'notifications_page' %}" {% if request.resolver_match.url_name == 'notifications_page' %}aria-current="page"{% endif %}>Notifications{% if unread_search_matches %} ({{ unread_search_matches }} new matches){% endif %}</a>
                     {% else %}
                         <a href="{% url 'jobs_page' %}">Jobs</a>
                         <a href="{% url 'applications_page' %}">Applications</a>
-                        <a href="{% url 'notifications_page' %}" {% if request.resolver_match.url_name == 'notifications_page' %}aria-current="page"{% endif %}>Notifications</a>
+                        <a href="{% url 'notifications_page' %}" {% if request.resolver_match.url_name == 'notifications_page' %}aria-current="page"{% endif %}>Notifications{% if unread_search_matches %} ({{ unread_search_matches }} new matches){% endif %}</a>
                     {% endif %}
                     {% if user.recruiter_profile or user.job_seeker_profile %}
                         <a href="{% url 'messaging:inbox' %}" {% if request.resolver_match.namespace == 'messaging' %}aria-current="page"{% endif %}>Messages{% if unread_message_count %} <span class="unread-badge" aria-label="{{ unread_message_count }} unread messages">{{ unread_message_count }}</span>{% endif %}</a>

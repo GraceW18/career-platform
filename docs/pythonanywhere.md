@@ -89,3 +89,5 @@ python manage.py check --deploy
 ```
 
 Reload in the Web tab and repeat the smoke checks. Do not copy a development database over the hosted database or rotate the secret during routine updates.
+
+For KAN-17/KAN-20, the same update commands create saved-search tables and optional applicant coordinates. No worker, scheduler, new environment variable, or Node runtime is needed. Smoke-test saved searches and applicant clusters using the [recruiter discovery guide](recruiter-discovery.md). Existing applicants remain listed without a map point until they choose an approximate location in Edit Profile.

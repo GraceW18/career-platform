@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Saved candidate searches | Career Platform{% endblock %}
+{% block content %}
+<h1>Saved candidate searches</h1>
+<p><a href="{% url 'candidates_page' %}">Search candidates</a></p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<section aria-label="Saved searches">
+{% for search in searches %}
+<article class="saved-search-row">
+    <div>
+        <h2><a href="{{ search.get_absolute_url }}">{{ search.name }}</a></h2>
+        <p>Skills: {{ search.skills|default:"Any" }} · Location: {{ search.location|default:"Anywhere" }} · Projects: {{ search.projects|default:"Any" }}</p>
+    </div>
+    <div class="saved-search-actions">
+        <form method="post" action="{% url 'candidates:mark_read' search.pk %}">{% csrf_token %}<button type="submit">Mark matches read</button></form>
+        <form method="post" action="{% url 'candidates:delete_search' search.pk %}">{% csrf_token %}<button type="submit">Delete search</button></form>
+    </div>
+</article>
+{% empty %}<p>No saved searches. Choose filters on the Candidates page, name the search, and save it.</p>{% endfor %}
+</section>
+<h2>New matching candidates</h2>
+<p>Only currently public, active profiles are shown. A candidate who leaves a search and later matches again can appear as new.</p>
+<ul>
+{% for match in match_page %}
+    <li><a href="{% url 'candidate_profile' match.candidate_id %}">{{ match.candidate.user.get_full_name|default:match.candidate.user.username }}</a> — {{ match.search.name }} · {{ match.discovered_at|date:"M j, Y" }}</li>
+{% empty %}<li>No new matches.</li>{% endfor %}
+</ul>
+{% if match_page.has_previous %}<a href="?page={{ match_page.previous_page_number }}">Previous matches</a>{% endif %}
+{% if match_page.has_next %}<a href="?page={{ match_page.next_page_number }}">Next matches</a>{% endif %}
+{% endblock %}
