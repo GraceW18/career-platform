@@ -91,3 +91,10 @@ python manage.py check --deploy
 Reload in the Web tab and repeat the smoke checks. Do not copy a development database over the hosted database or rotate the secret during routine updates.
 
 For KAN-17/KAN-20, the same update commands create saved-search tables and optional applicant coordinates. No worker, scheduler, new environment variable, or Node runtime is needed. Smoke-test saved searches and applicant clusters using the [recruiter discovery guide](recruiter-discovery.md). Existing applicants remain listed without a map point until they choose an approximate location in Edit Profile.
+
+
+## Missing maps after an update
+
+Applicant-map sizing and discovery styles are served from `career_platform/recruiter_discovery.css`, independently of the older base stylesheet that returning browsers may have cached. After pulling, run `collectstatic --noinput` with the same settings as the Web app and reload it so the updated template references the new file. Verify `/static/career_platform/recruiter_discovery.css` returns CSS and includes `.applicant-map` with a height of 420px. A hard refresh (Command+Shift+R on macOS) is a useful first diagnostic for stale assets.
+
+A map tile 403 is a separate failure from a zero-height map. Inspect the failed request's URL in browser developer tools: an app/static URL points to deployment configuration, while an external tile URL points to the tile service or browser/network restrictions. Tiles are loaded by the visitor's browser, not fetched by Django on PythonAnywhere. Preserve the `strict-origin-when-cross-origin` referrer policy; do not proxy tiles or change security settings to evade a provider's block. Applicant clusters and the applicant list remain usable when tile requests fail.

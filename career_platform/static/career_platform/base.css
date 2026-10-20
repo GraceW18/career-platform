@@ -1355,14 +1355,3 @@ a.listing-tag:focus-visible {
         margin-bottom: 22px;
     }
 }
-.saved-search-form { margin: 1.5rem 0 2rem; padding: 1.25rem; background: #f4f7f9; }
-.saved-search-form p { margin-bottom: 0; }
-.saved-search-row { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid #d7e0e6; }
-.saved-search-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.applicant-map, .profile-location-fields .location-map { height: 420px; width: 100%; margin-top: 1rem; }
-.profile-location-fields { margin: 1.5rem 0; padding: 1rem; min-width: 0; }
-.leaflet-marker-icon.applicant-cluster { border-radius: 50%; background: #245f83; color: white; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; box-shadow: 0 1px 5px #0005; }
-.applicant-cluster:focus { outline: 3px solid #111; outline-offset: 2px; }
-.applicant-location-row { padding: 1rem 0; border-bottom: 1px solid #d7e0e6; }
-.applicant-location-row[hidden] { display: none; }
-@media (max-width: 650px) { .saved-search-row { align-items: flex-start; flex-direction: column; } .applicant-map { height: 340px; } }
