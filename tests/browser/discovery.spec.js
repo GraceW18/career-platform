@@ -82,3 +82,30 @@ test('map library failure preserves applicant list and profile coordinate editin
   await page.getByLabel('Longitude:', {exact:true}).fill('');
   await page.getByRole('button', {name:'Save Profile'}).click();
 });
+
+
+test('applicant map keeps its height with a cached pre-discovery base stylesheet', async ({page}) => {
+  await page.route('**/base.css?*', async route => {
+    const response = await route.fetch();
+    const css = (await response.text()).split('.saved-search-form {')[0];
+    await route.fulfill({response, body: css});
+  });
+  await login(page, 'discovery-recruiter');
+  await page.goto('/candidates/applicant-map/');
+  await expect(page.locator('#applicant-map')).toHaveCSS('height', '420px');
+  await expect(page.locator('.applicant-cluster')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#applicant-map')).toHaveCSS('height', '340px');
+});
+
+test('blocked applicant tiles report an error while clusters and applicants remain usable', async ({page}) => {
+  await page.route('https://*.tile.openstreetmap.fr/**', route => route.fulfill({status:403, body:'Access blocked'}));
+  await login(page, 'discovery-recruiter');
+  await page.goto('/candidates/applicant-map/');
+  await expect(page.locator('#applicant-map-message')).toContainText('Map tiles could not load');
+  await expect(page.locator('.applicant-cluster')).toHaveText('2');
+  await page.locator('.applicant-cluster').click();
+  await expect(page.locator('[data-applicant-id]:visible')).toHaveCount(2);
+  await page.getByRole('button', {name:'Show all applicants'}).click();
+  await expect(page.locator('[data-applicant-id]:visible')).toHaveCount(3);
+});

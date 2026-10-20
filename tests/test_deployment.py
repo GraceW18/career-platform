@@ -87,7 +87,8 @@ job = JobPosting.objects.create(title='Map review', recruiter=recruiter,
     status='open', latitude=33.77, longitude=-84.39)
 client = Client(HTTP_X_FORWARDED_PROTO='https')
 client.force_login(user)
-for path, container in [('/jobs/post/', 'location-picker'),
+for path, container in [('/candidates/applicant-map/', 'applicant-map'),
+                        ('/jobs/post/', 'location-picker'),
                         (f'/jobs/{job.pk}/edit/', 'location-picker'),
                         (f'/jobs/{job.pk}/', 'location-display')]:
     response = client.get(path)
@@ -95,14 +96,19 @@ for path, container in [('/jobs/post/', 'location-picker'),
     assert response.headers['Referrer-Policy'] == 'strict-origin-when-cross-origin', path
     html = response.content.decode()
     assert f'id="{container}"' in html, path
-    assert '/static/career_platform/job_location.js' in html, path
-    assert html.index('leaflet.js') < html.index('job_location.js'), path
+    script = 'applicant_map.js' if container == 'applicant-map' else 'job_location.js'
+    assert f'/static/career_platform/{script}' in html, path
+    assert html.index('leaflet.js') < html.index(script), path
+    assert '/static/career_platform/recruiter_discovery.css' in html, path
 with TemporaryDirectory() as static_root:
     with override_settings(STATIC_ROOT=static_root):
         call_command('collectstatic', interactive=False, verbosity=0)
     collected = Path(static_root) / 'career_platform/job_location.js'
     source = settings.BASE_DIR / 'career_platform/static/career_platform/job_location.js'
     assert collected.read_bytes() == source.read_bytes()
+    discovery_css = Path(static_root) / 'career_platform/recruiter_discovery.css'
+    assert '.applicant-map' in discovery_css.read_text()
+    assert 'height: 420px' in discovery_css.read_text()
 """,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
