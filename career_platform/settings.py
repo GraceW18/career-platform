@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     'applications',
     'messaging',
     'candidates',
+    'reports',
 ]
 
 MIDDLEWARE = [
