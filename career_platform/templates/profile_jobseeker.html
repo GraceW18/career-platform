@@ -24,6 +24,7 @@
             <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Contact</h2>
             <p><strong>Email: </strong>{{ profile.user.email|default:"-" }}</p>
             <p><a class="button" href="{% url 'messaging:new' %}?candidate={{ profile.pk }}">Message Candidate</a></p>
+            <p><a class="report-link" href="{% url 'reports:report_user' profile.user.pk %}">Report this user</a></p>
         {% else %}
             <h2 style="font-size:1rem; color:#64748b; margin-bottom:1rem;">Account</h2>
             <p><strong>Username: </strong> {{ profile.user.username }}</p>

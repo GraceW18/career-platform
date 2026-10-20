@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from applications.models import Application
 from jobs.models import JobPosting
+from reports.models import Report
 
 
 ROLE_GROUPS = ["Job Seeker", "Recruiter"]
@@ -36,6 +37,9 @@ def dashboard(request):
         "job_count": JobPosting.objects.count(),
         "application_count": Application.objects.count(),
         "open_job_count": JobPosting.objects.filter(status=JobPosting.Status.OPEN).count(),
+        "open_report_count": Report.objects.filter(
+            status__in=[Report.Status.PENDING, Report.Status.REVIEWING]
+        ).count(),
     }
     return render(request, "administration/dashboard.html", context)
 
@@ -187,3 +191,59 @@ def export_applications(request):
             app.created_at.isoformat(),
         ])
     return response
+
+
+@login_required
+@admin_required
+def reports_list(request):
+    status = request.GET.get("status", "open")
+    reports = Report.objects.select_related(
+        "reporter", "reported_user", "reported_job", "reviewed_by"
+    )
+    if status == "open":
+        reports = reports.filter(
+            status__in=[Report.Status.PENDING, Report.Status.REVIEWING]
+        )
+    elif status in Report.Status.values:
+        reports = reports.filter(status=status)
+
+    return render(request, "administration/reports.html", {
+        "reports": reports,
+        "active_status": status,
+        "status_choices": Report.Status.choices,
+    })
+
+
+@login_required
+@admin_required
+def report_detail(request, report_id):
+    report = get_object_or_404(
+        Report.objects.select_related(
+            "reporter", "reported_user", "reported_job__recruiter__user", "reviewed_by"
+        ),
+        pk=report_id,
+    )
+    return render(request, "administration/report_detail.html", {
+        "report": report,
+        "status_choices": Report.Status.choices,
+    })
+
+
+@login_required
+@admin_required
+@require_POST
+def report_update(request, report_id):
+    report = get_object_or_404(Report, pk=report_id)
+    new_status = request.POST.get("status", "")
+
+    if new_status not in Report.Status.values:
+        messages.error(request, "Unknown report status.")
+        return redirect("admin_report_detail", report_id=report.pk)
+
+    report.status = new_status
+    report.admin_notes = request.POST.get("admin_notes", "").strip()
+    report.reviewed_by = request.user
+    report.save()
+
+    messages.success(request, f"Report #{report.pk} marked \"{report.get_status_display()}\".")
+    return redirect("admin_report_detail", report_id=report.pk)
